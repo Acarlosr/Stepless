@@ -71,7 +71,7 @@ já perdeu contratos uma vez por chave perdida (v1) e teve chave vazada no git.
       ser apagado — isso precisa estar claro antes do envio
 - [ ] 👤 Revisão dos termos por um advogado (recomendado)
 - [~] 🤖 Caixa de **aceite dos termos** antes do primeiro envio — site ✅ (envio e criação de campanha); app ⏳ no próximo APK
-- [ ] 👤 Preencher os campos `[colchetes]` (responsável, CPF/CNPJ, e-mail de contato, data)
+- [x] 👤 Preencher os campos `[colchetes]` (Antonio Sena, São Paulo/SP, steplesslat@gmail.com, 07/12/2026; sem CPF publicado)
 - [ ] 🤖 Trocar os textos de "fase de testes / testnet / USDC de teste" pelos
       da mainnet (site, app, `como-sacar-recompensas.html`)
 - [ ] 🤝 **Revisão do contrato `CampaignEscrow`** por outra pessoa
