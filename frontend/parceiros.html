@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stepless — Para parceiros: financie o mapeamento de acessibilidade</title>
+  <meta name="description" content="Empresas, prefeituras e associações podem financiar o mapeamento de acessibilidade de uma região. O dinheiro fica num contrato público, só paga locais verificados e a sobra volta para você." />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Página para quem vai financiar campanhas. Mesmo estilo de ajuda.html e termos.html.
+       Os números (mínimo de 10 USDC, valor por local, prazo, raio) vêm do contrato
+       CampaignEscrow e de api/_campaign.js — se mudarem lá, mude aqui. -->
+  <style>
+    .partner h2 { margin-top: 30px; }
+    .partner li { margin-bottom: 8px; }
+    .partner .lead { font-size: 1.1rem; }
+    .partner .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0; }
+    .partner .tile { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--bg-alt, transparent); }
+    .partner .tile strong { display: block; margin-bottom: 4px; }
+    .partner .tip { border-left: 4px solid var(--primary); padding: 12px 16px; background: var(--accent-bg); border-radius: 8px; }
+    .partner table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
+    .partner th, .partner td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .partner .note { font-size: .88rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <main id="main" class="container partner" style="padding:48px 16px; max-width:780px;">
+    <section class="card" style="padding:32px 24px;" lang="pt-BR">
+      <h1 class="section-title">Para parceiros</h1>
+      <p class="section-subtitle">Financie o mapeamento de acessibilidade de uma região. Você define a área e o valor; a comunidade mapeia; só locais verificados são pagos.</p>
+
+      <p class="lead">Uma loja, um hotel, uma prefeitura ou uma associação deposita USDC num contrato público. Quem registra, com foto e no local, um lugar acessível (ou uma barreira) dentro da área da campanha recebe o valor direto na carteira, depois que uma pessoa revisora aprova. O que sobrar volta para você.</p>
+
+      <p class="tip"><strong>Situação hoje:</strong> o Stepless roda em testnet (dinheiro de teste). As primeiras campanhas reais, no Brasil, começam quando a mainnet da Arc entrar no ar. Quer ser um dos primeiros? Escreva para <a href="mailto:steplesslat@gmail.com?subject=Campanha%20Stepless">steplesslat@gmail.com</a>.</p>
+
+      <h2>As quatro garantias</h2>
+      <div class="grid">
+        <div class="tile"><strong>🔒 O dinheiro fica travado</strong>Ele fica no contrato, não com o Stepless. Ninguém, nem a gente, consegue sacá-lo para outro destino.</div>
+        <div class="tile"><strong>✅ Só paga o que foi verificado</strong>O pagamento só sai depois que um revisor aprova o local e a prova de presença confere. Sem aprovação, não sai nada.</div>
+        <div class="tile"><strong>↩️ A sobra volta para você</strong>No fim do prazo, o saldo não usado volta para a carteira de devolução que você definiu. Qualquer pessoa pode acionar a devolução.</div>
+        <div class="tile"><strong>🔎 Tudo é público</strong>Quantos locais foram pagos, para quais carteiras e quanto sobra: qualquer pessoa confere no explorador da rede.</div>
+      </div>
+
+      <h2>Como funciona</h2>
+      <ol>
+        <li><strong>Você define as regras:</strong> o ponto central e o raio da área (de 100 m a 50 km), os tipos de recurso que valem (ou qualquer um), o valor por local, o limite de locais por pessoa e o prazo.</li>
+        <li><strong>Você deposita</strong> o valor total em USDC. As regras e o dinheiro ficam gravados no contrato e na página de campanhas.</li>
+        <li><strong>A comunidade mapeia.</strong> Pelo app ou pelo site, com foto tirada no local. Quem passa perto vê o aviso "💰 Campanha ativa perto daqui" na busca.</li>
+        <li><strong>Um revisor aprova.</strong> Ele confere a foto, a posição, a checagem automática e o histórico da carteira.</li>
+        <li><strong>O pagamento sai sozinho</strong> para a carteira de quem mapeou, sem pedido de saque.</li>
+        <li><strong>No fim do prazo</strong>, a sobra volta para você.</li>
+      </ol>
+
+      <h2>Qual é a prova de que a pessoa esteve lá</h2>
+      <p>Para uma campanha pagar, o envio precisa passar numa de duas provas:</p>
+      <ul>
+        <li><strong>GPS da foto</strong> a até 500 m do ponto declarado, lido pelo servidor; ou</li>
+        <li><strong>Localização do celular</strong> no momento do envio, com precisão de até 50 m e a até 150 m do ponto declarado.</li>
+      </ul>
+      <p>Além disso, cada local só pode ser registrado uma vez (não dá para cadastrar o mesmo lugar duas vezes), e a foto passa por revisão humana. Nenhum sistema é infalível, por isso recomendamos começar com campanhas pequenas.</p>
+
+      <h2>Quanto custa</h2>
+      <table>
+        <tbody>
+          <tr><th>Depósito mínimo</th><td>10 USDC por campanha</td></tr>
+          <tr><th>Valor por local</th><td>de 0,01 a 100 USDC</td></tr>
+          <tr><th>Prazo</th><td>de 1 a 366 dias</td></tr>
+          <tr><th>Área</th><td>raio de 0,1 a 50 km</td></tr>
+          <tr><th>Taxa do contrato</th><td>nenhuma: o que você deposita é o que vai para os mapeadores ou volta para você</td></tr>
+          <tr><th>Taxa de rede (gás)</th><td>paga em USDC, de valor baixo e previsível</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Exemplo:</strong> 100 locais × 0,25 USDC = 25 USDC de depósito. Se só 40 locais forem pagos, 15 USDC voltam para você no fim do prazo.</p>
+      <p class="note">USDC é um dólar digital estável. Para depositar, você precisa de uma carteira com USDC na rede Arc. Impostos sobre o que você deposita ou recebe são responsabilidade sua.</p>
+
+      <h2>O que o parceiro ganha</h2>
+      <ul>
+        <li><strong>Dados reais</strong> sobre acessibilidade na região que importa para você: um bairro, um centro comercial, uma cidade.</li>
+        <li><strong>Visibilidade:</strong> o nome da sua marca aparece na campanha, com a sua aprovação, e no mural de apoiadores.</li>
+        <li><strong>Impacto mensurável e verificável:</strong> o número de locais mapeados e pagos é público e pode ser citado em relatórios e na comunicação da sua organização.</li>
+        <li><strong>Resultado para a comunidade:</strong> uma pessoa em cadeira de rodas, um idoso ou uma mãe com carrinho passa a saber, antes de sair de casa, se o lugar tem rampa.</li>
+      </ul>
+
+      <h2>O que o Stepless não faz</h2>
+      <ul>
+        <li>Não garante que todos os locais da área serão mapeados no prazo.</li>
+        <li>Não garante a precisão de cada envio: há revisão, mas ela é feita por pessoas.</li>
+        <li>Não segura o seu dinheiro: ele fica no contrato.</li>
+        <li>Não vende nem entrega dados pessoais aos parceiros. Você vê o mesmo que todo mundo: o que é público.</li>
+      </ul>
+
+      <h2>Regras para o parceiro</h2>
+      <p>Você declara ter direito de usar a marca informada e que a campanha não tem finalidade ilegal ou enganosa. Campanhas abusivas podem ser ocultadas do site. O Stepless pode pausar novos pagamentos se suspeitar de fraude; a pausa nunca impede a devolução. Tudo está nos <a href="termos.html#campanhas">Termos de Uso</a>.</p>
+
+      <h2>Como começar</h2>
+      <ol>
+        <li>Escreva para <a href="mailto:steplesslat@gmail.com?subject=Campanha%20Stepless">steplesslat@gmail.com</a> contando quem você é e qual região quer mapear.</li>
+        <li>A gente ajuda a escolher o raio, o valor por local e o prazo.</li>
+        <li>Você cria a campanha em <a href="campanhas.html">campanhas.html</a> com a sua carteira e assina o depósito.</li>
+      </ol>
+
+      <p style="display:flex; flex-wrap:wrap; gap:12px; margin-top:24px;">
+        <a class="btn btn-primary" href="mailto:steplesslat@gmail.com?subject=Campanha%20Stepless">Quero criar uma campanha</a>
+        <a class="btn btn-secondary" href="campanhas.html">Ver campanhas</a>
+        <a class="btn btn-secondary" href="https://x.com/steplesslat" target="_blank" rel="noopener">Siga no X</a>
+        <a class="btn btn-secondary" href="index.html">Início</a>
+      </p>
+    </section>
+
+    <section class="card" style="padding:20px 22px; margin-top:16px;" lang="en">
+      <h2 class="card-title">For partners — summary</h2>
+      <p class="card-text">Shops, hotels, cities and associations can fund accessibility mapping in an area. You deposit USDC into a public contract and set the area, reward per place, per-person limit and deadline. The money stays locked in the contract — not even Stepless can withdraw it. It only pays places a reviewer verified, with proof the person was on site (photo GPS within 500 m, or phone location within 150 m). When the deadline ends, the unused balance goes back to your wallet. Minimum deposit 10 USDC; the contract charges no fee. Stepless is on testnet today; the first real campaigns start with Arc mainnet. Contact: steplesslat@gmail.com.</p>
+    </section>
+
+    <section class="card" style="padding:20px 22px; margin-top:16px;" lang="es">
+      <h2 class="card-title">Para socios — resumen</h2>
+      <p class="card-text">Tiendas, hoteles, ciudades y asociaciones pueden financiar el mapeo de accesibilidad de una zona. Depositas USDC en un contrato público y defines la zona, el valor por lugar, el límite por persona y el plazo. El dinero queda bloqueado en el contrato: ni Stepless puede retirarlo. Solo paga lugares verificados por un revisor, con prueba de que la persona estuvo allí (GPS de la foto a menos de 500 m, o ubicación del celular a menos de 150 m). Al terminar el plazo, el saldo no usado vuelve a tu cartera. Depósito mínimo 10 USDC; el contrato no cobra comisión. Hoy Stepless está en testnet; las primeras campañas reales empiezan con la mainnet de Arc. Contacto: steplesslat@gmail.com.</p>
+    </section>
+  </main>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js" defer></script>
+</body>
+</html>
