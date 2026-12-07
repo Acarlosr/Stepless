@@ -11,7 +11,7 @@
  * Regras (sinal comunitário, fora da chain, não paga nada):
  *   - exige a localização do celular a até CHECK_MAX_DIST_M do local, com
  *     precisão ≤ CHECK_MAX_ACCURACY_M — reconfirmar só vale de quem está lá;
- *   - 1 checagem por pessoa (IP com hash) por local a cada 7 dias;
+ *   - por pessoa (IP com hash) e local: 1 "igual" e 1 "mudou" a cada 7 dias;
  *   - até 20 checagens por IP por dia;
  *   - o IP nunca é guardado em claro (sha256 com sal).
  *
@@ -49,7 +49,8 @@ export async function upstashCmd(cmd) {
 }
 
 export const checkKey = (hash) => `stepless:check:${String(hash).toLowerCase()}`;
-export const voteKey = (hash, who) => `stepless:checkvote:${String(hash).toLowerCase()}:${who}`;
+/** Trava de repetição por pessoa, local e TIPO: dá para confirmar e avisar mudança. */
+export const voteKey = (hash, who, kind = 'same') => `stepless:checkvote:${String(hash).toLowerCase()}:${who}:${kind}`;
 
 /** Hash do IP — dá para deduplicar sem guardar o IP. */
 export function hashIp(ip) {

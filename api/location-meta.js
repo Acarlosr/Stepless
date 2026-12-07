@@ -57,9 +57,11 @@ async function handleCheck(req, res, url, token) {
   // 1 checagem por pessoa por local a cada N dias (SET NX com prazo).
   const who = hashIp(ip);
   const fresh = await upstash(url, token,
-    ['SET', voteKey(hash, who), '1', 'NX', 'EX', String(CHECK_REPEAT_DAYS * 86_400)]);
+    ['SET', voteKey(hash, who, v.entry.kind), '1', 'NX', 'EX', String(CHECK_REPEAT_DAYS * 86_400)]);
   if (fresh !== 'OK') {
-    return res.status(409).json({ success: false, error: `Você já checou este local. Pode checar de novo em ${CHECK_REPEAT_DAYS} dias.` });
+    return res.status(409).json({ success: false, error: v.entry.kind === 'same'
+      ? `Você já confirmou este local. Pode confirmar de novo em ${CHECK_REPEAT_DAYS} dias.`
+      : `Você já avisou uma mudança aqui. Pode avisar de novo em ${CHECK_REPEAT_DAYS} dias.` });
   }
 
   const rawHist = await upstash(url, token, ['GET', checkKey(hash)]);
