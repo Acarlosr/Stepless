@@ -23,7 +23,7 @@
 import { clientIp, store } from './_stepless.js';
 import {
   validateCheck, appendCheck, summarizeChecks, hashIp, checkKey, voteKey,
-  CHECK_REPEAT_DAYS, CHECK_DAILY_PER_IP,
+  CHECK_REPEAT_DAYS, CHECK_DAILY_PER_IP, FLAGGED_KEY,
 } from './_check.js';
 
 async function upstash(url, token, cmd) {
@@ -67,6 +67,11 @@ async function handleCheck(req, res, url, token) {
   try { history = rawHist ? JSON.parse(rawHist) : []; } catch { history = []; }
   history = appendCheck(history, v.entry);
   await upstash(url, token, ['SET', checkKey(hash), JSON.stringify(history)]);
+  // "Mudou" entra na fila do revisor (dashboard). "Igual" não tira de lá:
+  // a fila filtra pelo resumo na hora de listar.
+  if (v.entry.kind === 'changed') {
+    await upstash(url, token, ['ZADD', FLAGGED_KEY, String(v.entry.t), hash]).catch(() => {});
+  }
 
   console.log(`[check] ${hash.slice(0, 10)}… ${v.entry.kind}${v.entry.reason ? ' (' + v.entry.reason + ')' : ''} a ${v.entry.distM} m`);
   return res.status(200).json({ success: true, check: summarizeChecks(history) });

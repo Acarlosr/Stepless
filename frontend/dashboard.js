@@ -1448,7 +1448,7 @@ function buildQueueMessage({ address, timestamp, domain }) {
   return [
     'Stepless — ver fila de verificação',
     '',
-    'Esta assinatura só permite LER a fila. Não aprova nem move dinheiro.',
+    'Esta assinatura permite ver a fila e organizar os avisos da comunidade. Não aprova locais nem move dinheiro.',
     `Verificador: ${String(address).toLowerCase()}`,
     `Momento: ${new Date(timestamp).toISOString()}`,
     `Domínio: ${domain}`,
@@ -1509,7 +1509,89 @@ async function fetchPendingFull() {
   }
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+  renderFlagged(Array.isArray(data.flagged) ? data.flagged : []);
   return data.pending || [];
+}
+
+/* ── Avisos "mudou" da comunidade ──────────────────────────────
+ * Vêm junto da fila completa (POST /api/pending). O revisor dispensa
+ * (aviso falso) ou confirma (o alerta fica na busca com selo da revisão).
+ */
+const FLAG_REASON_LABEL = {
+  closed: 'Fechou / mudou de endereço',
+  barrier: 'Agora tem barreira ou obra',
+  improved: 'Ficou mais acessível',
+  wrong: 'Informação errada',
+  other: 'Outra mudança',
+};
+
+function flagWhen(ts) {
+  const d = Math.floor((Date.now() - ts) / 86_400_000);
+  return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`;
+}
+
+function renderFlagged(list) {
+  const box = document.getElementById('flagged-list');
+  if (!box) return;
+  if (!list.length) {
+    box.innerHTML = '<p class="table-empty" style="margin:0;">Nenhum aviso de mudança esperando revisão. 🎉</p>';
+    return;
+  }
+  box.innerHTML = list.map((f) => {
+    const c = f.check || {};
+    const map = (f.lat !== null && f.lng !== null)
+      ? `<a href="https://www.google.com/maps?q=${f.lat},${f.lng}" target="_blank" rel="noopener">🗺️ Ver no mapa</a>`
+      : '';
+    const recent = (f.recent || []).map((e) => `<li>${e.kind === 'same' ? '✔ Continua igual' : '✎ ' + escapeHtml(FLAG_REASON_LABEL[e.reason] || 'Mudou')}
+      · ${flagWhen(e.t)}${e.distM !== null ? ` · a ${e.distM} m do ponto` : ''}</li>`).join('');
+    return `
+      <div class="flag-item" data-flag="${escapeHtml(f.locationHash)}" style="border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">
+        <strong>${escapeHtml(f.name || shortHash(f.locationHash))}</strong>
+        <span style="font-family:monospace; font-size:.75rem; color:var(--text-muted);"> ${shortHash(f.locationHash)}</span>
+        <p style="margin:6px 0; color:#b45309; font-weight:600;">
+          ⚠️ ${escapeHtml(FLAG_REASON_LABEL[c.lastReason] || 'Mudou')} · ${c.changeCount || 1} aviso(s), último ${flagWhen(c.lastChangeAt)}
+        </p>
+        ${recent ? `<ul style="margin:0 0 8px; padding-left:18px; font-size:.82rem; color:var(--text-muted);">${recent}</ul>` : ''}
+        <div class="flex gap-2 wrap items-center">
+          ${map}
+          <button type="button" class="btn btn-sm" data-resolve="dismiss">Dispensar (não procede)</button>
+          <button type="button" class="btn btn-danger btn-sm" data-resolve="confirm">Confirmar mudança</button>
+          <span class="flag-msg" role="status" aria-live="polite" style="font-size:.82rem;"></span>
+        </div>
+      </div>`;
+  }).join('');
+
+  box.querySelectorAll('button[data-resolve]').forEach((btn) => {
+    btn.addEventListener('click', () => resolveFlag(btn));
+  });
+}
+
+async function resolveFlag(btn) {
+  const item = btn.closest('.flag-item');
+  const msg = item.querySelector('.flag-msg');
+  const buttons = item.querySelectorAll('button');
+  buttons.forEach((b) => { b.disabled = true; });
+  msg.textContent = 'Enviando…';
+  try {
+    const resp = await fetch('/api/pending', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        auth: await getQueueAuth(), action: 'resolve-flag',
+        hash: item.dataset.flag, outcome: btn.dataset.resolve,
+      }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.success) throw new Error(data.error || `HTTP ${resp.status}`);
+    msg.style.color = 'var(--success)';
+    msg.textContent = btn.dataset.resolve === 'dismiss'
+      ? '✓ Aviso dispensado — sumiu da busca.'
+      : '✓ Mudança confirmada — o alerta fica na busca com o selo da revisão.';
+    item.style.opacity = '.6';
+  } catch (err) {
+    msg.style.color = '#dc2626';
+    msg.textContent = err.message;
+    buttons.forEach((b) => { b.disabled = false; });
+  }
 }
 
 async function loadPendingContributions() {

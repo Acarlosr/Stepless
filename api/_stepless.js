@@ -464,8 +464,9 @@ export async function verifySignedRequest({ auth, contributionId, approve, domai
 }
 
 /**
- * Mensagem para LER a fila completa (com risco, IA, coordenadas da foto).
- * Não autoriza nenhuma ação — só leitura — por isso vale por mais tempo.
+ * Mensagem para ver a fila completa (risco, IA, coordenadas da foto) e dar
+ * destino aos avisos "mudou" da comunidade (api/pending.js resolve-flag).
+ * Não aprova locais nem move dinheiro — por isso vale por mais tempo.
  */
 const QUEUE_SIGNATURE_MAX_AGE_MS = 30 * 60 * 1000; // 30 minutos
 
@@ -473,7 +474,7 @@ export function buildQueueMessage({ address, timestamp, domain }) {
   return [
     'Stepless — ver fila de verificação',
     '',
-    'Esta assinatura só permite LER a fila. Não aprova nem move dinheiro.',
+    'Esta assinatura permite ver a fila e organizar os avisos da comunidade. Não aprova locais nem move dinheiro.',
     `Verificador: ${String(address).toLowerCase()}`,
     `Momento: ${new Date(timestamp).toISOString()}`,
     `Domínio: ${domain}`,

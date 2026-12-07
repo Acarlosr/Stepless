@@ -87,3 +87,34 @@ test('IP vira hash, nunca fica em claro', () => {
   assert.equal(a, hashIp('200.1.2.3'));
   assert.notEqual(a, hashIp('200.1.2.4'));
 });
+
+test('revisão: dispensar zera os avisos antigos', async () => {
+  const { needsReview } = await import('../api/_check.js');
+  let h = [];
+  h = appendCheck(h, { kind: 'same', t: 1 });
+  h = appendCheck(h, { kind: 'changed', reason: 'closed', t: 2 });
+  assert.equal(needsReview(summarizeChecks(h)), true);
+  h = appendCheck(h, { kind: 'review', outcome: 'dismiss', t: 3 });
+  const s = summarizeChecks(h);
+  assert.equal(s.status, 'confirmed');
+  assert.equal(s.changeCount, 0);
+  assert.equal(needsReview(s), false);
+});
+
+test('revisão: confirmar mantém o alerta com selo', async () => {
+  const { needsReview } = await import('../api/_check.js');
+  let h = [];
+  h = appendCheck(h, { kind: 'changed', reason: 'barrier', t: 1 });
+  h = appendCheck(h, { kind: 'review', outcome: 'confirm', t: 2 });
+  const s = summarizeChecks(h);
+  assert.equal(s.status, 'changed');
+  assert.equal(s.reviewed, 'confirm');
+  assert.equal(needsReview(s), false);
+  // novo aviso depois da revisão volta para a fila
+  h = appendCheck(h, { kind: 'changed', reason: 'closed', t: 3 });
+  assert.equal(needsReview(summarizeChecks(h)), true);
+});
+
+test('só revisão, sem checagens, não gera resumo', () => {
+  assert.equal(summarizeChecks([{ kind: 'review', outcome: 'dismiss', t: 1 }]), null);
+});

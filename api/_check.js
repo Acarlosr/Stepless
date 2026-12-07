@@ -30,6 +30,24 @@ export const CHECK_HISTORY_MAX = 30;
 
 export const CHANGE_REASONS = ['closed', 'barrier', 'improved', 'wrong', 'other'];
 
+/** Locais com aviso "mudou" esperando um revisor (ZSET, score = momento). */
+export const FLAGGED_KEY = 'stepless:check:flagged';
+export const REVIEW_OUTCOMES = ['dismiss', 'confirm'];
+
+/** Um comando no Upstash (REST). Lança erro se não estiver configurado. */
+export async function upstashCmd(cmd) {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) throw new Error('Upstash não configurado');
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cmd),
+  });
+  if (!r.ok) throw new Error(`Upstash ${r.status}`);
+  return (await r.json()).result;
+}
+
 export const checkKey = (hash) => `stepless:check:${String(hash).toLowerCase()}`;
 export const voteKey = (hash, who) => `stepless:checkvote:${String(hash).toLowerCase()}:${who}`;
 
@@ -88,9 +106,16 @@ export function appendCheck(history, entry) {
  * Resumo público para a busca. Só datas, contagens e motivos — nada que
  * identifique quem checou.
  *   status: 'confirmed' (última foi "igual") | 'changed' (última foi "mudou") | null
+ *   reviewed: 'confirm' quando um revisor confirmou a mudança
+ *
+ * Revisão (entrada kind:'review'):
+ *   - dismiss → os avisos "mudou" anteriores deixam de contar (aviso falso)
+ *   - confirm → o aviso continua e ganha o selo "confirmado pela revisão"
  */
 export function summarizeChecks(history) {
-  const list = Array.isArray(history) ? history.filter((e) => e && (e.kind === 'same' || e.kind === 'changed')) : [];
+  const all = Array.isArray(history) ? history.filter(Boolean) : [];
+  const dismissAt = all.find((e) => e.kind === 'review' && e.outcome === 'dismiss')?.t ?? -Infinity;
+  const list = all.filter((e) => e.kind === 'same' || (e.kind === 'changed' && e.t > dismissAt));
   if (!list.length) return null;
   const last = list[0];
   const lastSame = list.find((e) => e.kind === 'same') || null;
@@ -98,12 +123,20 @@ export function summarizeChecks(history) {
   // "Mudou" conta só os avisos depois da última confirmação: se alguém
   // confirmou depois, o aviso antigo já foi respondido.
   const changesSinceConfirm = list.filter((e) => e.kind === 'changed' && (!lastSame || e.t > lastSame.t)).length;
+  const status = last.kind === 'same' ? 'confirmed' : 'changed';
+  const review = all.find((e) => e.kind === 'review' && e.outcome === 'confirm' && lastChange && e.t > lastChange.t);
   return {
-    status: last.kind === 'same' ? 'confirmed' : 'changed',
+    status,
     lastConfirmAt: lastSame ? lastSame.t : null,
     confirmCount: list.filter((e) => e.kind === 'same').length,
     lastChangeAt: lastChange ? lastChange.t : null,
     lastReason: lastChange ? lastChange.reason || 'other' : null,
     changeCount: changesSinceConfirm,
+    reviewed: status === 'changed' && review ? 'confirm' : null,
   };
+}
+
+/** Avisos "mudou" ainda sem revisão — é o que entra na fila do revisor. */
+export function needsReview(summary) {
+  return Boolean(summary && summary.status === 'changed' && !summary.reviewed);
 }
