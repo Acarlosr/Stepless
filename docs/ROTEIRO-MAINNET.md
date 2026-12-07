@@ -6,25 +6,25 @@ anterior.
 
 **Legenda:** 👤 você faz · 🤖 Claude faz · 🤝 juntos
 
-Estado em 15/11/2026: contratos v5 publicados e configurados na **testnet**
-(8/8 itens verdes em `/api/setup`), campanha #1 criada, site e app v1.2.0 no ar.
+Estado em 07/12/2026: Fase 1 concluída (campanha #2 pagou na testnet), site e
+app v1.3.1 no ar. Próximo: Fase 2, começando pelo Safe.
 
 ---
 
-## Fase 1 — Terminar o ensaio na testnet
+## Fase 1 — Terminar o ensaio na testnet ✅ (concluída em 02/12/2026)
 
 O objetivo é provar o ciclo completo antes de qualquer dinheiro real.
 
-- [ ] 👤 Enviar o commit pendente (`frontend/admin.html`, `frontend/campanhas.js`)
-- [ ] 👤 Ir até um lugar **dentro da zona da campanha #1** e registrar um local
-      com foto real, entrando **por e-mail** (não com a carteira `0xfbBE…`)
-- [ ] 👤 Aprovar o local em `dashboard.html` com a carteira pessoal `0xfbBE…9686`
-- [ ] 🤝 Conferir:
-  - [ ] USDC chegou na carteira de quem mapeou
-  - [ ] `campanhas.html` mostra "1 de N locais pagos"
-  - [ ] A busca mostra o aviso "💰 Campanha ativa perto daqui"
-- [ ] 👤 Esperar a campanha vencer e clicar em **"Devolver saldo ao parceiro"**
-- [ ] 🤝 Conferir que a sobra voltou para a conta Admin (`0x828D…12b4`)
+- [x] 👤 Enviar o commit pendente (`frontend/admin.html`, `frontend/campanhas.js`)
+- [x] 👤 Registrar um local dentro da zona de uma campanha ("Drogaria São Paulo",
+      campanha #2, app v1.3.1, prova pela localização do celular)
+- [x] 👤 Aprovar o local em `dashboard.html` com a carteira pessoal `0xfbBE…9686`
+- [x] 🤝 Conferir:
+  - [x] USDC chegou na carteira de quem mapeou (0,25 USDC, tx `0x718ec4b4…e1ca`)
+  - [x] `campanhas.html` mostra "1 de 100 locais pagos"
+  - [x] A busca mostra o aviso "💰 Campanha ativa perto daqui"
+- [x] 👤 Devolução de saldo testada (campanha #1, 10 USDC de volta, tx `0xb788…9d35`)
+- [x] 🤝 Sobra voltou para a conta Admin (`0x828D…12b4`)
 
 > Se algo falhar aqui, corrigimos na testnet. **Não avance para a Fase 4 com
 > pendência nesta fase.**
@@ -37,10 +37,20 @@ Na mainnet, uma chave vazada ou perdida significa dinheiro perdido. O projeto
 já perdeu contratos uma vez por chave perdida (v1) e teve chave vazada no git.
 
 - [ ] 👤 **Criar um multisig (Safe)** em app.safe.global, rede **Arc mainnet**
+  - Conferido em 07/12/2026: o Safe suporta oficialmente a **Arc** (chainId
+    `5042`, nome curto `arc`) e a **Arc Testnet** (`5042002`). Gás pago em USDC.
+  - Na Arc, o Safe **desativa WalletConnect, Ledger e Trezor**: conectar com
+    extensão de navegador (MetaMask ou Rabby). Deixar só UMA extensão de
+    carteira ativa na hora, para evitar briga por `window.ethereum`.
+  - [ ] **Ensaio grátis antes:** criar um Safe 2-de-3 na **Arc Testnet** com
+        os mesmos três donos e mandar uma transação de teste (ex.: 1 USDC de
+        volta para você). Assim todo mundo aprende a assinar sem risco.
   - [ ] Regra **2 de 3 assinaturas**
   - [ ] Donos: sua carteira principal, uma carteira **reserva** (guardada
         separada, ex.: seed em papel) e uma pessoa de confiança
   - [ ] Anotar o endereço do Safe — ele será o **admin** dos contratos
+  - O Safe precisa de um pouco de USDC (~$1–2) para pagar o gás das
+    assinaturas (`acceptAdmin` × 4, `setVerifier`)
 - [ ] 👤 **Criar contas novas só para a mainnet** (nunca reaproveitar chaves da testnet):
   - [ ] Deployer (só para o deploy; depois é descartada)
   - [ ] Relayer (registra os locais)

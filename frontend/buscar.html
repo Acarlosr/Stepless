@@ -194,6 +194,24 @@
       color: var(--primary);
       transition: all .15s;
     }
+    .check-line { font-size: .82rem; font-weight: 600; padding: 6px 10px; border-radius: 8px; margin: 4px 0; }
+    .check-line.confirmed { color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); }
+    .check-line.changed { color: #b45309; background: #fef3c7; border: 1px solid #f59e0b; }
+    [data-theme="dark"] .check-line.changed { color: #fbbf24; background: rgba(245,158,11,.12); }
+    .check-box { border-top: 1px dashed var(--border); margin-top: 8px; padding-top: 8px; }
+    .check-hint, .check-q { font-size: .78rem; color: var(--text-muted); margin: 0 0 6px; }
+    .check-row, .check-reasons { display: flex; flex-wrap: wrap; gap: 6px; }
+    .check-reasons { margin-top: 6px; }
+    .check-btn { font: inherit; font-size: .82rem; min-height: 40px; padding: 6px 12px; border-radius: 8px;
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+    .check-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .check-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .check-btn.small { min-height: 36px; font-size: .78rem; }
+    .check-btn.ghost { border-style: dashed; color: var(--text-muted); }
+    .check-btn:disabled { opacity: .6; cursor: wait; }
+    .check-msg { font-size: .8rem; margin: 6px 0 0; min-height: 1em; }
+    .check-msg.ok { color: var(--success); font-weight: 600; }
+    .check-msg.err { color: #dc2626; }
     .location-actions a:hover {
       background: var(--primary);
       color: #fff;
@@ -516,7 +534,7 @@
         cat_braille: 'Braile',
         cat_other: 'Outro',
         cat_entrance: 'Entrada', cat_room: 'Quarto adaptado',
-        filter_barriers: "⚠️ Barreiras", access_none_badge: "❌ Sem acessibilidade", access_partial_badge: "⚠️ Acessibilidade parcial", step_small: "degrau pequeno (até 5 cm)", step_medium: "degrau médio (até 15 cm)", step_high: "degrau alto (mais de 15 cm)", cat_20: "Degrau/escada sem rampa", cat_21: "Porta estreita", cat_22: "Sem banheiro adaptado", cat_23: "Sem vaga PCD", cat_24: "Sem elevador / quebrado", cat_25: "Calçada ruim / obstáculo", cat_26: "Outra barreira",
+        filter_barriers: "⚠️ Barreiras", access_none_badge: "❌ Sem acessibilidade", access_partial_badge: "⚠️ Acessibilidade parcial", step_small: "degrau pequeno (até 5 cm)", step_medium: "degrau médio (até 15 cm)", step_high: "degrau alto (mais de 15 cm)", cat_20: "Degrau/escada sem rampa", cat_21: "Porta estreita", cat_22: "Sem banheiro adaptado", cat_23: "Sem vaga PCD", cat_24: "Sem elevador / quebrado", cat_25: "Calçada ruim / obstáculo", cat_26: "Outra barreira", check_same_btn: "✔ Continua igual", check_changed_btn: "✎ Mudou algo", check_q: "O que mudou?", check_r_closed: "Fechou / mudou de endereço", check_r_barrier: "Agora tem barreira ou obra", check_r_improved: "Ficou mais acessível", check_r_wrong: "Informação errada", check_r_other: "Outra mudança", check_cancel: "Cancelar", check_locating: "Pegando sua localização…", check_sending: "Enviando…", check_thanks: "Obrigado! Sua checagem ajuda todo mundo.", check_need_gps: "Ative a localização do celular. Só dá para checar estando no local.", check_confirmed: "✔ Confirmado no local {when}", check_confirmed_n: "✔ Confirmado no local {when} · {count} checagens", check_changed: "⚠️ Avisaram que mudou {when}: {reason}", check_changed_n: "⚠️ {count} pessoas avisaram que mudou (última {when}: {reason})", check_hint: "Está no local? Ajude a manter o mapa certo.", check_today: "hoje",
         loading_read_count: 'Lendo {count} local(is) da blockchain...',
         result_count_one: '1 local encontrado',
         result_count_many: '{count} locais encontrados',
@@ -590,7 +608,7 @@
         cat_braille: 'Braille',
         cat_other: 'Other',
         cat_entrance: 'Entrance', cat_room: 'Accessible room',
-        filter_barriers: "⚠️ Barriers", access_none_badge: "❌ Not accessible", access_partial_badge: "⚠️ Partially accessible", step_small: "small step (up to 5 cm)", step_medium: "medium step (up to 15 cm)", step_high: "high step (over 15 cm)", cat_20: "Step/stairs, no ramp", cat_21: "Narrow door", cat_22: "No accessible restroom", cat_23: "No accessible parking", cat_24: "No elevator / broken", cat_25: "Bad sidewalk / obstacle", cat_26: "Other barrier",
+        filter_barriers: "⚠️ Barriers", access_none_badge: "❌ Not accessible", access_partial_badge: "⚠️ Partially accessible", step_small: "small step (up to 5 cm)", step_medium: "medium step (up to 15 cm)", step_high: "high step (over 15 cm)", cat_20: "Step/stairs, no ramp", cat_21: "Narrow door", cat_22: "No accessible restroom", cat_23: "No accessible parking", cat_24: "No elevator / broken", cat_25: "Bad sidewalk / obstacle", cat_26: "Other barrier", check_same_btn: "✔ Still the same", check_changed_btn: "✎ Something changed", check_q: "What changed?", check_r_closed: "Closed / moved", check_r_barrier: "Now has a barrier or construction", check_r_improved: "Became more accessible", check_r_wrong: "Wrong information", check_r_other: "Other change", check_cancel: "Cancel", check_locating: "Getting your location…", check_sending: "Sending…", check_thanks: "Thanks! Your check helps everyone.", check_need_gps: "Turn on your phone's location. You can only check while at the place.", check_confirmed: "✔ Confirmed on site {when}", check_confirmed_n: "✔ Confirmed on site {when} · {count} checks", check_changed: "⚠️ Reported as changed {when}: {reason}", check_changed_n: "⚠️ {count} people reported a change (latest {when}: {reason})", check_hint: "At the place? Help keep the map right.", check_today: "today",
         loading_read_count: 'Reading {count} location(s) from the blockchain...',
         result_count_one: '1 place found',
         result_count_many: '{count} places found',
@@ -664,7 +682,7 @@
         cat_braille: 'Braille',
         cat_other: 'Otro',
         cat_entrance: 'Entrada', cat_room: 'Habitación adaptada',
-        filter_barriers: "⚠️ Barreras", access_none_badge: "❌ Sin accesibilidad", access_partial_badge: "⚠️ Accesibilidad parcial", step_small: "escalón pequeño (hasta 5 cm)", step_medium: "escalón medio (hasta 15 cm)", step_high: "escalón alto (más de 15 cm)", cat_20: "Escalón/escalera sin rampa", cat_21: "Puerta estrecha", cat_22: "Sin baño adaptado", cat_23: "Sin estacionamiento accesible", cat_24: "Sin ascensor / averiado", cat_25: "Acera mala / obstáculo", cat_26: "Otra barrera",
+        filter_barriers: "⚠️ Barreras", access_none_badge: "❌ Sin accesibilidad", access_partial_badge: "⚠️ Accesibilidad parcial", step_small: "escalón pequeño (hasta 5 cm)", step_medium: "escalón medio (hasta 15 cm)", step_high: "escalón alto (más de 15 cm)", cat_20: "Escalón/escalera sin rampa", cat_21: "Puerta estrecha", cat_22: "Sin baño adaptado", cat_23: "Sin estacionamiento accesible", cat_24: "Sin ascensor / averiado", cat_25: "Acera mala / obstáculo", cat_26: "Otra barrera", check_same_btn: "✔ Sigue igual", check_changed_btn: "✎ Algo cambió", check_q: "¿Qué cambió?", check_r_closed: "Cerró / se mudó", check_r_barrier: "Ahora tiene barrera u obra", check_r_improved: "Es más accesible", check_r_wrong: "Información incorrecta", check_r_other: "Otro cambio", check_cancel: "Cancelar", check_locating: "Obteniendo tu ubicación…", check_sending: "Enviando…", check_thanks: "¡Gracias! Tu verificación ayuda a todos.", check_need_gps: "Activa la ubicación del celular. Solo puedes verificar estando en el lugar.", check_confirmed: "✔ Confirmado en el lugar {when}", check_confirmed_n: "✔ Confirmado en el lugar {when} · {count} verificaciones", check_changed: "⚠️ Avisaron que cambió {when}: {reason}", check_changed_n: "⚠️ {count} personas avisaron un cambio (último {when}: {reason})", check_hint: "¿Estás en el lugar? Ayuda a mantener el mapa correcto.", check_today: "hoy",
         loading_read_count: 'Leyendo {count} lugar(es) de la blockchain...',
         result_count_one: '1 lugar encontrado',
         result_count_many: '{count} lugares encontrados',
@@ -999,6 +1017,7 @@
           loc.alt = (m && typeof m.alt === 'string') ? m.alt : null;
           loc.access = (m && ['ok', 'partial', 'none'].includes(m.access)) ? m.access : 'ok';
           loc.stepHeight = m?.stepHeight || null;
+          loc.check = m?.check || null;
           // lat/lng salvos no momento do registro (api/relay.js) são a fonte confiável —
           // sobrescreve o valor obtido por escaneamento de eventos (mais frágil/incompleto).
           if (m && typeof m.lat === 'number' && typeof m.lng === 'number') {
@@ -1098,6 +1117,125 @@
       return `<div class="access-banner ${loc.access}" role="note">${escapeHtml(label + step)}</div>`;
     }
 
+    // ── Checagem da comunidade ("continua igual" / "mudou") ──
+    // Só de quem está no local: o servidor (api/_check.js) confere a
+    // localização do celular a até 300 m. Sinal comunitário, fora da chain.
+    const CHECK_REASONS = ['closed', 'barrier', 'improved', 'wrong', 'other'];
+
+    function relWhen(ts) {
+      const days = Math.floor((Date.now() - ts) / 86_400_000);
+      if (days <= 0) return t('check_today');
+      try {
+        return new Intl.RelativeTimeFormat(currentLang === 'pt' ? 'pt-BR' : currentLang, { numeric: 'auto' })
+          .format(-days, 'day');
+      } catch (_) { return `${days}d`; }
+    }
+
+    function checkStatusLine(loc) {
+      const c = loc.check;
+      if (!c) return '';
+      if (c.status === 'changed') {
+        const reason = t('check_r_' + (c.lastReason || 'other'));
+        const txt = c.changeCount > 1
+          ? t('check_changed_n', { count: c.changeCount, when: relWhen(c.lastChangeAt), reason })
+          : t('check_changed', { when: relWhen(c.lastChangeAt), reason });
+        return `<div class="check-line changed" role="note">${escapeHtml(txt)}</div>`;
+      }
+      const txt = c.confirmCount > 1
+        ? t('check_confirmed_n', { count: c.confirmCount, when: relWhen(c.lastConfirmAt) })
+        : t('check_confirmed', { when: relWhen(c.lastConfirmAt) });
+      return `<div class="check-line confirmed">${escapeHtml(txt)}</div>`;
+    }
+
+    function checkBox(loc) {
+      if (loc.lat === null || loc.lng === null) return '';
+      const h = escapeHtml(loc.locationHash);
+      return `
+        <div class="check-box" data-hash="${h}">
+          <p class="check-hint">${escapeHtml(t('check_hint'))}</p>
+          <div class="check-row">
+            <button type="button" class="check-btn" data-check="same">${escapeHtml(t('check_same_btn'))}</button>
+            <button type="button" class="check-btn" data-check="open-changed" aria-expanded="false">${escapeHtml(t('check_changed_btn'))}</button>
+          </div>
+          <div class="check-reasons hidden" role="group" aria-label="${escapeHtml(t('check_q'))}">
+            <p class="check-q">${escapeHtml(t('check_q'))}</p>
+            ${CHECK_REASONS.map(r => `<button type="button" class="check-btn small" data-check="changed" data-reason="${r}">${escapeHtml(t('check_r_' + r))}</button>`).join('')}
+            <button type="button" class="check-btn small ghost" data-check="cancel">${escapeHtml(t('check_cancel'))}</button>
+          </div>
+          <p class="check-msg" role="status" aria-live="polite"></p>
+        </div>`;
+    }
+
+    function getPhonePosition() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error('no-geo'));
+        navigator.geolocation.getCurrentPosition(
+          (p) => resolve(p.coords),
+          (e) => reject(e),
+          { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+        );
+      });
+    }
+
+    async function sendCheck(box, kind, reason) {
+      const hash = box.dataset.hash;
+      const msg = box.querySelector('.check-msg');
+      const btns = box.querySelectorAll('button');
+      const setBusy = (b) => btns.forEach(x => { x.disabled = b; });
+      msg.className = 'check-msg';
+      msg.textContent = t('check_locating');
+      setBusy(true);
+      try {
+        let coords;
+        try { coords = await getPhonePosition(); }
+        catch (_) { throw new Error(t('check_need_gps')); }
+        msg.textContent = t('check_sending');
+        const resp = await fetch('/api/location-meta', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'check', hash, kind, reason: reason || undefined,
+            deviceLat: coords.latitude, deviceLng: coords.longitude, deviceAccuracyM: coords.accuracy,
+          }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.success) throw new Error(data.error || `HTTP ${resp.status}`);
+        const loc = allLocations.find(l => l.locationHash.toLowerCase() === hash.toLowerCase());
+        if (loc) loc.check = data.check;
+        const line = box.closest('.location-card')?.querySelector('.check-slot');
+        if (line && loc) line.innerHTML = checkStatusLine(loc);
+        box.querySelector('.check-reasons')?.classList.add('hidden');
+        box.querySelector('.check-row')?.classList.add('hidden');
+        msg.classList.add('ok');
+        msg.textContent = t('check_thanks');
+      } catch (err) {
+        msg.classList.add('err');
+        msg.textContent = err.message;
+        setBusy(false);
+      }
+    }
+
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.check-btn');
+      if (!btn) return;
+      const box = btn.closest('.check-box');
+      if (!box) return;
+      const action = btn.dataset.check;
+      const reasons = box.querySelector('.check-reasons');
+      if (action === 'open-changed') {
+        reasons.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', String(!reasons.classList.contains('hidden')));
+        if (!reasons.classList.contains('hidden')) reasons.querySelector('button')?.focus();
+      } else if (action === 'cancel') {
+        reasons.classList.add('hidden');
+        box.querySelector('[data-check="open-changed"]')?.setAttribute('aria-expanded', 'false');
+      } else if (action === 'same') {
+        sendCheck(box, 'same');
+      } else if (action === 'changed') {
+        sendCheck(box, 'changed', btn.dataset.reason);
+      }
+    });
+
     function renderResults() {
       const radiusKm = Number(document.getElementById('radius-select').value);
       const grid     = document.getElementById('results-grid');
@@ -1175,6 +1313,7 @@
               </div>
             </div>
             ${accessBanner(loc)}
+            <div class="check-slot">${checkStatusLine(loc)}</div>
             ${catBadges}
             ${loc.alt ? `<p class="location-alt" style="font-size:.85rem;margin:4px 0;color:var(--text-muted);"><span aria-hidden="true">📷 </span>${escapeHtml(loc.alt)}</p>` : ''}
             <div class="location-meta">
@@ -1184,6 +1323,7 @@
             </div>
             <div style="font-size:.78rem;color:var(--text-muted);">${escapeHtml(t('block_label'))} #${loc.blockNumber}</div>
             <div class="location-actions">${mapsLink}${txLink}</div>
+            ${checkBox(loc)}
           </article>
         `;
       }).join('');

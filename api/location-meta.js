@@ -10,9 +10,67 @@
  * Resp: { meta: { '0xabc...': { name: 'Farol da Barra', categories: [0,3], lat: -12.9, lng: -38.5 }, ... } }
  *       ← hashes sem metadado salvo ficam de fora do objeto
  *
+ * POST /api/location-meta  (checagem da comunidade — ver api/_check.js)
+ * Body: { action:'check', hash, kind:'same'|'changed', reason?, deviceLat, deviceLng, deviceAccuracyM }
+ * Resp: { success:true, check:{ status, lastConfirmAt, ... } }
+ *
+ * A leitura também devolve `check` por local (resumo das checagens).
+ *
  * Variáveis de ambiente no Vercel:
  *   UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN (free tier em upstash.com)
  */
+
+import { clientIp, store } from './_stepless.js';
+import {
+  validateCheck, appendCheck, summarizeChecks, hashIp, checkKey, voteKey,
+  CHECK_REPEAT_DAYS, CHECK_DAILY_PER_IP,
+} from './_check.js';
+
+async function upstash(url, token, cmd) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cmd),
+  });
+  if (!r.ok) throw new Error(`Upstash ${r.status}`);
+  return (await r.json()).result;
+}
+
+/** "Continua igual" / "Mudou" — só de quem está no local. */
+async function handleCheck(req, res, url, token) {
+  const body = req.body || {};
+  const ip = clientIp(req);
+  if (!(await store.rateLimit(`check:${ip}`, CHECK_DAILY_PER_IP, 86_400))) {
+    return res.status(429).json({ success: false, error: 'Muitas checagens hoje. Tente amanhã.' });
+  }
+
+  const hash = typeof body.hash === 'string' ? body.hash.toLowerCase() : '';
+  let place = null;
+  if (/^0x[0-9a-f]{64}$/.test(hash)) {
+    const raw = await upstash(url, token, ['GET', `stepless:loc:${hash}`]);
+    try { place = raw ? JSON.parse(raw) : null; } catch { place = null; }
+  }
+
+  const v = validateCheck(body, place);
+  if (!v.ok) return res.status(v.status).json({ success: false, error: v.error });
+
+  // 1 checagem por pessoa por local a cada N dias (SET NX com prazo).
+  const who = hashIp(ip);
+  const fresh = await upstash(url, token,
+    ['SET', voteKey(hash, who), '1', 'NX', 'EX', String(CHECK_REPEAT_DAYS * 86_400)]);
+  if (fresh !== 'OK') {
+    return res.status(409).json({ success: false, error: `Você já checou este local. Pode checar de novo em ${CHECK_REPEAT_DAYS} dias.` });
+  }
+
+  const rawHist = await upstash(url, token, ['GET', checkKey(hash)]);
+  let history = [];
+  try { history = rawHist ? JSON.parse(rawHist) : []; } catch { history = []; }
+  history = appendCheck(history, v.entry);
+  await upstash(url, token, ['SET', checkKey(hash), JSON.stringify(history)]);
+
+  console.log(`[check] ${hash.slice(0, 10)}… ${v.entry.kind}${v.entry.reason ? ' (' + v.entry.reason + ')' : ''} a ${v.entry.distM} m`);
+  return res.status(200).json({ success: true, check: summarizeChecks(history) });
+}
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -31,6 +89,15 @@ export default async function handler(req, res) {
     return res.status(200).json({ meta: {}, configured: false });
   }
 
+  if (req.body?.action === 'check') {
+    try {
+      return await handleCheck(req, res, url, token);
+    } catch (err) {
+      console.error('[location-meta] check error:', err);
+      return res.status(500).json({ success: false, error: 'Não foi possível salvar a checagem agora.' });
+    }
+  }
+
   const { hashes } = req.body || {};
   if (!Array.isArray(hashes) || hashes.length === 0) {
     return res.status(400).json({ success: false, error: 'Missing: hashes (array)' });
@@ -42,8 +109,11 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Upstash pipeline: uma requisição, N comandos GET
-    const commands = cleanHashes.map((h) => ['GET', `stepless:loc:${h.toLowerCase()}`]);
+    // Upstash pipeline: uma requisição, 2N comandos GET (metadado + checagens)
+    const commands = [
+      ...cleanHashes.map((h) => ['GET', `stepless:loc:${h.toLowerCase()}`]),
+      ...cleanHashes.map((h) => ['GET', checkKey(h)]),
+    ];
     const pipeRes = await fetch(`${url}/pipeline`, {
       method: 'POST',
       headers: {
@@ -63,6 +133,11 @@ export default async function handler(req, res) {
     cleanHashes.forEach((h, i) => {
       const raw = results[i]?.result;
       if (!raw) return;
+      let check = null;
+      try {
+        const ch = results[cleanHashes.length + i]?.result;
+        check = ch ? summarizeChecks(JSON.parse(ch)) : null;
+      } catch { check = null; }
       try {
         const parsed = JSON.parse(raw);
         meta[h.toLowerCase()] = {
@@ -75,6 +150,8 @@ export default async function handler(req, res) {
           // 'ok' | 'partial' | 'none' — locais antigos não têm: são de acessibilidade.
           access: ['ok', 'partial', 'none'].includes(parsed.access) ? parsed.access : 'ok',
           stepHeight: ['small', 'medium', 'high'].includes(parsed.stepHeight) ? parsed.stepHeight : null,
+          // Checagens da comunidade ("continua igual" / "mudou") — api/_check.js
+          check,
         };
       } catch {
         // Valor legado (string simples, só nome) — trata como nome sem categorias/coords.
