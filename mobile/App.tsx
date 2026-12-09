@@ -40,6 +40,7 @@ import { WalletProvider, useWallet } from './src/services/wallet';
 import { arcTestnet } from './src/services/contracts';
 
 // Screens
+import SimpleHomeScreen from './src/screens/SimpleHomeScreen';
 import MapScreen from './src/screens/MapScreen';
 // import RewardsScreen from './src/screens/RewardsScreen'; // recompensas pausadas
 import ProfileScreen from './src/screens/ProfileScreen';
@@ -62,11 +63,9 @@ const useAppTheme = () => {
 };
 
 // ─── Bottom Tab Navigator ─────────────────────────────────────────────
-export type TabParamList = {
-  Map: undefined;
-  Rewards: undefined;
-  Profile: undefined;
-};
+// Tipos em src/navigation/types.ts (evita import circular com as telas).
+import type { TabParamList } from './src/navigation/types';
+export type { TabParamList };
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -80,7 +79,9 @@ function MainTabs() {
         tabBarIcon: ({ focused, color, size }) => {
           let iconName: keyof typeof Ionicons.glyphMap = 'map';
 
-          if (route.name === 'Map') {
+          if (route.name === 'Home') {
+            iconName = focused ? 'home' : 'home-outline';
+          } else if (route.name === 'Map') {
             iconName = focused ? 'map' : 'map-outline';
           } else if (route.name === 'Rewards') {
             iconName = focused ? 'wallet' : 'wallet-outline';
@@ -98,15 +99,22 @@ function MainTabs() {
           borderTopWidth: 1,
           paddingBottom: 4,
           paddingTop: 4,
-          height: 60,
+          height: 68,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 14,
           fontWeight: '600',
         },
         headerShown: false,
       })}
     >
+      {/* Modo simples: a primeira aba é a tela de 3 botões grandes
+          (estilo celular para idosos). O mapa vira a segunda opção. */}
+      <Tab.Screen
+        name="Home"
+        component={SimpleHomeScreen}
+        options={{ tabBarLabel: t('tabs.home') }}
+      />
       <Tab.Screen
         name="Map"
         component={MapScreen}

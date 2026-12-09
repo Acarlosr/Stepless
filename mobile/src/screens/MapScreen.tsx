@@ -31,6 +31,8 @@ import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { useRoute, type RouteProp } from '@react-navigation/native';
+import type { TabParamList, MapAction } from '../navigation/types';
 import { format } from 'date-fns';
 import { Colors } from '../config/colors';
 import {
@@ -305,6 +307,43 @@ export default function MapScreen() {
     setPendingReward(null);
     setShowAddModal(true);
   };
+
+  // ─── Ação vinda da tela inicial simples (SimpleHomeScreen) ─────────
+  // "Procurar um lugar" abre a busca; "Registrar um lugar" abre o cadastro.
+  // O cadastro precisa da localização: se ela ainda não chegou, a ação fica
+  // guardada e roda assim que o GPS responder.
+  const route = useRoute<RouteProp<TabParamList, 'Map'>>();
+  const pendingAction = useRef<MapAction | null>(null);
+  const actionNonce = route.params?.nonce;
+
+  useEffect(() => {
+    const action = route.params?.action;
+    if (!action) return;
+    if (action === 'search') {
+      setShowSearch(true);
+      setSearchQuery('');
+      return;
+    }
+    pendingAction.current = action;
+    // Sem GPS em 20 s (permissão negada, sinal fraco): avisa em vez de
+    // deixar a pessoa esperando sem saber o que houve.
+    const timer = setTimeout(() => {
+      if (pendingAction.current === 'add') {
+        pendingAction.current = null;
+        Alert.alert(t('errors.noLocationTitle'), t('errors.noLocationMessage'));
+      }
+    }, 20000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actionNonce]);
+
+  useEffect(() => {
+    if (pendingAction.current === 'add' && userLocation) {
+      pendingAction.current = null;
+      handleAddLocation();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userLocation, actionNonce]);
 
   // ─── Take photo with camera ───────────────────────────────────────
   const handleTakePhoto = async () => {

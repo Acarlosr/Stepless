@@ -18,9 +18,27 @@ const resources = {
     translation: {
       // ─── Tabs ───
       tabs: {
+        home: 'Início',
         map: 'Mapa',
         rewards: 'Recompensas',
         profile: 'Perfil',
+      },
+
+      // ─── Modo simples (tela inicial com 3 botões) ───
+      simple: {
+        title: 'Stepless',
+        question: 'O que você quer fazer?',
+        search: 'Procurar um lugar',
+        searchHint: 'Abre a busca de lugares acessíveis perto de você',
+        register: 'Registrar um lugar',
+        registerHint: 'Abre o cadastro de um lugar com foto',
+        help: 'Ajuda (voz e Libras)',
+        helpHint: 'Abre o guia com tradução em Libras',
+        fullMap: 'Ver o mapa completo',
+        listen: 'Ouvir esta tela em voz alta',
+        listenShort: 'Ouvir',
+        stop: 'Parar',
+        stopListening: 'Parar a leitura em voz alta',
       },
 
       // ─── Common ───
@@ -318,9 +336,27 @@ const resources = {
     translation: {
       // ─── Tabs ───
       tabs: {
+        home: 'Home',
         map: 'Map',
         rewards: 'Rewards',
         profile: 'Profile',
+      },
+
+      // ─── Simple mode (home screen with 3 buttons) ───
+      simple: {
+        title: 'Stepless',
+        question: 'What do you want to do?',
+        search: 'Find a place',
+        searchHint: 'Opens the search for accessible places near you',
+        register: 'Add a place',
+        registerHint: 'Opens the form to add a place with a photo',
+        help: 'Help (voice and sign language)',
+        helpHint: 'Opens the guide with Libras translation',
+        fullMap: 'See the full map',
+        listen: 'Read this screen aloud',
+        listenShort: 'Listen',
+        stop: 'Stop',
+        stopListening: 'Stop reading aloud',
       },
 
       // ─── Common ───
@@ -618,9 +654,27 @@ const resources = {
     translation: {
       // ─── Tabs ───
       tabs: {
+        home: 'Inicio',
         map: 'Mapa',
         rewards: 'Recompensas',
         profile: 'Perfil',
+      },
+
+      // ─── Modo simple (pantalla inicial con 3 botones) ───
+      simple: {
+        title: 'Stepless',
+        question: '¿Qué quieres hacer?',
+        search: 'Buscar un lugar',
+        searchHint: 'Abre la búsqueda de lugares accesibles cerca de ti',
+        register: 'Registrar un lugar',
+        registerHint: 'Abre el registro de un lugar con foto',
+        help: 'Ayuda (voz y lengua de señas)',
+        helpHint: 'Abre la guía con traducción a Libras',
+        fullMap: 'Ver el mapa completo',
+        listen: 'Escuchar esta pantalla en voz alta',
+        listenShort: 'Escuchar',
+        stop: 'Parar',
+        stopListening: 'Detener la lectura en voz alta',
       },
 
       // ─── Common ───
