@@ -33,6 +33,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { TabParamList, MapAction } from '../navigation/types';
+import RegisterWizard from '../components/RegisterWizard';
 import { format } from 'date-fns';
 import { Colors } from '../config/colors';
 import {
@@ -157,6 +158,11 @@ export default function MapScreen() {
   const [pendingReward, setPendingReward] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
+  // Modo simples: cadastro em passos (uma pergunta por tela). Ligado quando o
+  // cadastro vem do botão "Registrar um lugar" da tela inicial; o botão "+"
+  // do mapa continua abrindo o formulário completo.
+  const [wizardMode, setWizardMode] = useState(false);
+  const [wizardKey, setWizardKey] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const mapRef = useRef<MapView>(null);
 
@@ -340,6 +346,8 @@ export default function MapScreen() {
   useEffect(() => {
     if (pendingAction.current === 'add' && userLocation) {
       pendingAction.current = null;
+      setWizardMode(true);
+      setWizardKey((k) => k + 1);
       handleAddLocation();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -947,7 +955,7 @@ export default function MapScreen() {
       {/* Add Location FAB */}
       <TouchableOpacity
         style={[styles.fab, { bottom: insets.bottom + 80 }]}
-        onPress={handleAddLocation}
+        onPress={() => { setWizardMode(false); handleAddLocation(); }}
         accessibilityRole="button"
         accessibilityLabel={t('map.addLocation')}
       >
@@ -962,6 +970,23 @@ export default function MapScreen() {
         presentationStyle="pageSheet"
         onRequestClose={() => !isSubmitting && setShowAddModal(false)}
       >
+        {wizardMode ? (
+          <RegisterWizard
+            key={wizardKey}
+            name={formData.name}
+            onNameChange={(name) => setFormData((prev) => ({ ...prev, name }))}
+            photoUri={formData.photoUri}
+            onTakePhoto={handleTakePhoto}
+            termsAccepted={formData.termsAccepted}
+            onToggleTerms={() => setFormData((prev) => ({ ...prev, termsAccepted: !prev.termsAccepted }))}
+            onAnswers={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+            onSubmit={() => { if (!isSubmitting) handleSubmitLocation(); }}
+            onClose={() => !isSubmitting && setShowAddModal(false)}
+            onOpenFullForm={() => setWizardMode(false)}
+            isSubmitting={isSubmitting}
+            status={submissionStatus}
+          />
+        ) : (
         <SafeAreaView style={styles.modalContainer}>
           {/* Modal Header */}
           <View style={styles.modalHeader}>
@@ -1097,6 +1122,7 @@ export default function MapScreen() {
             </Text>
           </ScrollView>
         </SafeAreaView>
+        )}
       </Modal>
     </SafeAreaView>
   );

@@ -74,16 +74,18 @@ já perdeu contratos uma vez por chave perdida (v1) e teve chave vazada no git.
 - [x] 👤 Preencher os campos `[colchetes]` (Antonio Sena, São Paulo/SP, steplesslat@gmail.com, 07/12/2026; sem CPF publicado)
 - [ ] 🤖 Trocar os textos de "fase de testes / testnet / USDC de teste" pelos
       da mainnet (site, app, `como-sacar-recompensas.html`)
-- [ ] 🤝 **Revisão do contrato `CampaignEscrow`** por outra pessoa
+- [ ] 🤝 **Revisão do contrato `CampaignEscrow`** por outra pessoa (guia pronto em `docs/REVISAO-CAMPAIGNESCROW.md`; opção: auditoria "max preset" no Arc Studio)
   - Opções: revisão na comunidade Arc, programa de grants da Circle, auditor
   - Até lá: **campanhas pequenas** (até ~$200 cada)
-- [ ] 🤖 Página/seção explicando para **parceiros** como funciona a campanha
+- [x] 🤖 Página/seção explicando para **parceiros** como funciona a campanha (`frontend/parceiros.html`, 07/12)
       (garantias: só paga verificado, sobra volta, ninguém saca)
 
 ---
 
 ## Fase 4 — Deploy na mainnet
 
+- [ ] 🤖 Conferir as diferenças da Arc (docs.arc.io/arc/references/evm-differences): piso de 20 Gwei no `maxFeePerGas`, revert de blocklist sem recibo; usar **Arc Foundry** (arc-forge) no deploy
+- [ ] 👤 **Vercel Pro** no projeto da mainnet (Hobby não permite uso comercial)
 - [ ] 👤 Colocar **USDC real**:
   - [ ] Deployer: ~$2–5 (gás do deploy)
   - [ ] Relayer, Verificador e Attester: ~$5 cada (gás das transações)
@@ -114,7 +116,7 @@ já perdeu contratos uma vez por chave perdida (v1) e teve chave vazada no git.
 - [ ] 👤 Primeira campanha **pequena** (até ~$200), numa cidade brasileira
 - [ ] 🤖 Mural mostrar as **marcas que patrocinam campanhas**
 - [ ] 👤 Post no **grupo USDC** do Arc House (resposta ao post do Pi Edra sobre escrow)
-- [ ] 👤 **Vídeo** para o capítulo Brasil (roteiro já preparado)
+- [x] 👤 **Vídeo** para o capítulo Brasil (apresentado no meetup da Arc no RJ, 29/11)
 - [ ] 👤 Atualizar a candidatura ao **Circle Developer Grant** com o modelo de campanhas
 
 ---
