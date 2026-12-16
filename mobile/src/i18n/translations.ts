@@ -85,6 +85,37 @@ const resources = {
         fullForm: "Usar o formulário completo",
       },
 
+      search: {
+        title: "Lugares perto de você",
+        needQ: "Para quem é?",
+        needWheelchair: "Cadeira de rodas",
+        needWalker: "Andador ou bengala",
+        needVision: "Baixa visão",
+        needAll: "Todos",
+        namePlaceholder: "Procurar pelo nome (opcional)",
+        loading: "Procurando lugares perto de você…",
+        noLocation: "Não conseguimos sua localização. A lista aparece sem a distância.",
+        networkError: "Sem internet no momento. Confira a conexão e tente de novo.",
+        empty: "Nenhum lugar encontrado. Que tal registrar o primeiro?",
+        retry: "Tentar de novo",
+        away: "{{d}} daqui",
+        unnamed: "Lugar sem nome",
+        vGood: "Dá para entrar",
+        vRamp: "Tem rampa",
+        vPartial: "Acessível em parte",
+        vBad: "Sem acessibilidade",
+        vStepSmall: "Tem degrau baixo",
+        vStepMedium: "Tem degrau médio",
+        vStepHigh: "Degrau alto ou escada",
+        vStairs: "Tem escada ou degrau alto",
+        vGoodVision: "Tem sinalização, áudio ou braile",
+        vNoVisionInfo: "Sem informação para baixa visão",
+        changedWarn: "Alguém avisou que mudou",
+        notVerified: "Ainda aguardando conferência",
+        directions: "Como chegar",
+      },
+
+
 
       // ─── Common ───
       common: {
@@ -448,6 +479,37 @@ const resources = {
         fullForm: "Use the full form",
       },
 
+      search: {
+        title: "Places near you",
+        needQ: "Who is it for?",
+        needWheelchair: "Wheelchair",
+        needWalker: "Walker or cane",
+        needVision: "Low vision",
+        needAll: "Everyone",
+        namePlaceholder: "Search by name (optional)",
+        loading: "Looking for places near you…",
+        noLocation: "We couldn't get your location. The list shows without distance.",
+        networkError: "No internet right now. Check your connection and try again.",
+        empty: "No places found. How about adding the first one?",
+        retry: "Try again",
+        away: "{{d}} away",
+        unnamed: "Unnamed place",
+        vGood: "You can get in",
+        vRamp: "Has a ramp",
+        vPartial: "Partly accessible",
+        vBad: "Not accessible",
+        vStepSmall: "Has a low step",
+        vStepMedium: "Has a medium step",
+        vStepHigh: "High step or stairs",
+        vStairs: "Has stairs or a high step",
+        vGoodVision: "Has signage, audio or braille",
+        vNoVisionInfo: "No information for low vision",
+        changedWarn: "Someone reported a change",
+        notVerified: "Still waiting for review",
+        directions: "Get directions",
+      },
+
+
 
       // ─── Common ───
       common: {
@@ -810,6 +872,37 @@ const resources = {
         errorRetry: "No se pudo enviar. Revisa internet y toca Enviar de nuevo.",
         fullForm: "Usar el formulario completo",
       },
+
+      search: {
+        title: "Lugares cerca de ti",
+        needQ: "¿Para quién es?",
+        needWheelchair: "Silla de ruedas",
+        needWalker: "Andador o bastón",
+        needVision: "Baja visión",
+        needAll: "Todos",
+        namePlaceholder: "Buscar por nombre (opcional)",
+        loading: "Buscando lugares cerca de ti…",
+        noLocation: "No pudimos obtener tu ubicación. La lista aparece sin distancia.",
+        networkError: "Sin internet ahora. Revisa la conexión e inténtalo de nuevo.",
+        empty: "No se encontraron lugares. ¿Qué tal registrar el primero?",
+        retry: "Intentar de nuevo",
+        away: "a {{d}}",
+        unnamed: "Lugar sin nombre",
+        vGood: "Se puede entrar",
+        vRamp: "Tiene rampa",
+        vPartial: "Accesible en parte",
+        vBad: "Sin accesibilidad",
+        vStepSmall: "Tiene escalón bajo",
+        vStepMedium: "Tiene escalón medio",
+        vStepHigh: "Escalón alto o escalera",
+        vStairs: "Tiene escalera o escalón alto",
+        vGoodVision: "Tiene señalización, audio o braille",
+        vNoVisionInfo: "Sin información para baja visión",
+        changedWarn: "Alguien avisó que cambió",
+        notVerified: "Aún esperando revisión",
+        directions: "Cómo llegar",
+      },
+
 
 
       // ─── Common ───

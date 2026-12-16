@@ -90,6 +90,14 @@ export default function SimpleHomeScreen() {
     navigation.navigate('Map', action ? { action, nonce: Date.now() } : undefined);
   };
 
+  // "Procurar" abre a busca em LISTA (mais fácil que o mapa para quem tem
+  // baixa visão ou pouca prática). O mapa continua em "Ver o mapa completo".
+  const openSearch = () => {
+    Speech.stop();
+    setSpeaking(false);
+    navigation.navigate('Search');
+  };
+
   const openHelp = () => {
     Speech.stop();
     setSpeaking(false);
@@ -149,7 +157,7 @@ export default function SimpleHomeScreen() {
           hint={t('simple.searchHint')}
           bg="#DBEAFE"
           fg="#1E3A8A"
-          onPress={() => openMap('search')}
+          onPress={openSearch}
         />
         <BigButton
           icon="camera"

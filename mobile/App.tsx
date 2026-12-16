@@ -41,6 +41,7 @@ import { arcTestnet } from './src/services/contracts';
 
 // Screens
 import SimpleHomeScreen from './src/screens/SimpleHomeScreen';
+import SimpleSearchScreen from './src/screens/SimpleSearchScreen';
 import MapScreen from './src/screens/MapScreen';
 // import RewardsScreen from './src/screens/RewardsScreen'; // recompensas pausadas
 import ProfileScreen from './src/screens/ProfileScreen';
@@ -114,6 +115,12 @@ function MainTabs() {
         name="Home"
         component={SimpleHomeScreen}
         options={{ tabBarLabel: t('tabs.home') }}
+      />
+      {/* Busca em lista: sem botão na barra (abre pelo "Procurar um lugar"). */}
+      <Tab.Screen
+        name="Search"
+        component={SimpleSearchScreen}
+        options={{ tabBarButton: () => null, tabBarLabel: t('search.title') }}
       />
       <Tab.Screen
         name="Map"

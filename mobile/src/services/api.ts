@@ -253,6 +253,19 @@ export interface LocationMeta {
   categories: (string | number)[];
   lat: number | null;
   lng: number | null;
+  /** 'ok' | 'partial' | 'none' — locais antigos não têm (= acessível). */
+  access?: 'ok' | 'partial' | 'none';
+  stepHeight?: 'small' | 'medium' | 'high' | null;
+  /** Resumo das checagens "continua igual / mudou" (api/_check.js). */
+  check?: {
+    status: 'confirmed' | 'changed';
+    lastConfirmAt: number | null;
+    confirmCount: number;
+    lastChangeAt: number | null;
+    lastReason: string | null;
+    changeCount: number;
+    reviewed?: 'confirm' | null;
+  } | null;
 }
 
 /**
