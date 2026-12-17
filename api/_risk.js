@@ -166,6 +166,11 @@ export function scoreSubmission({ exif, place, reputation, gpsSource, gpsAccurac
     if (ai.risk > 0) add(ai.risk, ai.reason);
     else reasons.push({ points: 0, text: ai.reason });
   }
+  // Placa da fachada, região pelo fundo e "foto baixada" (api/_ai.js crossCheckPhoto).
+  for (const c of (ai && Array.isArray(ai.cross) ? ai.cross : [])) {
+    if (c.points > 0) add(c.points, c.text);
+    else reasons.push({ points: 0, text: c.text });
+  }
 
   // ── Histórico da carteira ───────────────────────────────────────────
   const rep = reputation || {};

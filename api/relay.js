@@ -39,7 +39,7 @@ import { photoKey, photoHashKey } from './upload.js';
 import { chainConfig, rpcUrls, contractAddresses } from './_network.js';
 import { checkPlace } from './_placecheck.js';
 import { deviceEvidence } from './_campaign.js';
-import { checkPhotoAI } from './_ai.js';
+import { checkPhotoAI, crossCheckPhoto } from './_ai.js';
 import { getReputation, bumpReputation, withinDailyQuota, scoreSubmission, shouldBlock } from './_risk.js';
 
 // ─── Barreiras ──────────────────────────────────────────────────────────────
@@ -317,6 +317,18 @@ export default async function handler(req, res) {
       categories: submissionData.categories,
     }).catch(() => ({ verdict: 'unknown', risk: 0, reason: 'IA indisponível.' }));
     let aiEvidence = null;
+    // Acrescenta à evidência da IA a checagem de placa/região (crossCheckPhoto).
+    const crossLat = submissionData.latPacked != null ? Number(submissionData.latPacked) / 1e6 - 90 : NaN;
+    const crossLng = submissionData.lngPacked != null ? Number(submissionData.lngPacked) / 1e6 - 180 : NaN;
+    const withCross = (ai, place) => {
+      if (!ai || ai.cross) return ai;
+      try {
+        ai.cross = crossCheckPhoto(ai, {
+          name: submissionData.name || '', lat: crossLat, lng: crossLng, pois: place?.pois || [],
+        });
+      } catch { ai.cross = []; }
+      return ai;
+    };
 
     // ── submitContribution ────────────────────────────────────────────────
     if (action === 'submitContribution') {
@@ -401,7 +413,7 @@ export default async function handler(req, res) {
       // do veredito antes de gastar gas, e quem ligou a trava aceitou a espera.
       if (Number(process.env.RISK_BLOCK_THRESHOLD || 0) > 0) {
         placeEvidence = await placePromise;
-        aiEvidence = await aiPromise;
+        aiEvidence = withCross(await aiPromise, placeEvidence);
         riskAssessment = scoreSubmission({
           exif: photoEvidence,
           place: placeEvidence,
@@ -512,6 +524,7 @@ export default async function handler(req, res) {
         placeEvidence = { verdict: 'unknown', risk: 0, reason: `Checagem de local indisponível (${pErr?.message || pErr}).`, pois: [] };
       }
       if (!aiEvidence) aiEvidence = await aiPromise;
+      aiEvidence = withCross(aiEvidence, placeEvidence);
       riskAssessment = scoreSubmission({
         exif: photoEvidence,
         place: placeEvidence,
@@ -525,6 +538,7 @@ export default async function handler(req, res) {
 
     // Contribuições sem checagem de OSM (atualizações) também recebem a IA.
     if (!aiEvidence) aiEvidence = await aiPromise;
+    aiEvidence = withCross(aiEvidence, placeEvidence);
     if (!riskAssessment && aiEvidence && aiEvidence.verdict !== 'unknown') {
       riskAssessment = scoreSubmission({
         exif: photoEvidence,

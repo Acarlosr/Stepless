@@ -164,7 +164,7 @@ function nameTokens(str) {
  * letra a letra com o que a pessoa digita ("Padaria Sao Jorge" vs "Padaria e
  * Confeitaria São Jorge").
  */
-function nameSimilarity(a, b) {
+export function nameSimilarity(a, b) {
   const A = new Set(nameTokens(a));
   const B = new Set(nameTokens(b));
   if (!A.size || !B.size) return 0;

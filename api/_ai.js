@@ -25,6 +25,8 @@
  * placas ou pessoas identificáveis.
  */
 
+import { nameSimilarity } from './_placecheck.js';
+
 export const DEFAULT_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
 
 export const CATEGORY_NAMES_PT = {
@@ -35,7 +37,7 @@ export const CATEGORY_NAMES_PT = {
 };
 
 // Peso do sinal no score de risco (0–100) — ver api/_risk.js.
-export const AI_RISK = { mismatch: 20, not_place: 15 };
+export const AI_RISK = { mismatch: 20, not_place: 15, sign_mismatch: 15, region_mismatch: 20, downloaded: 15 };
 
 export function aiEnabled() {
   return Boolean(process.env.OPENROUTER_API_KEY) && process.env.AI_PHOTO_CHECK !== 'false';
@@ -51,7 +53,12 @@ function buildPrompt(categories) {
     'Responda SOMENTE com um JSON válido, sem texto fora dele, no formato:',
     '{"declared_visible": true|false|null, "is_place_photo": true|false, "confidence": 0.0-1.0,',
     ' "seen": ["recursos de acessibilidade visíveis"], "alt": "descrição objetiva da foto em português, até 140 caracteres",',
-    ' "note": "observação curta para o revisor, até 140 caracteres"}',
+    ' "note": "observação curta para o revisor, até 140 caracteres",',
+    ' "sign_name": "nome do estabelecimento como está escrito na placa/fachada principal, ou null",',
+    ' "country_guess": "código ISO de 2 letras do país onde a foto parece ter sido tirada, ou null",',
+    ' "country_confidence": 0.0-1.0, "looks_downloaded": true|false}',
+    'Para country_guess, use pistas do fundo: idioma das placas, padrão de calçada, tomadas, carros, vegetação.',
+    'looks_downloaded=true se parecer imagem de banco de fotos, propaganda, render ou foto tirada da tela.',
     'Regras: declared_visible=null se não der para saber. is_place_photo=false se a foto não for de um lugar',
     '(ex.: captura de tela, foto de documento, imagem da internet). Não descreva rostos, placas de carro nem',
     'pessoas identificáveis. Não invente: na dúvida, use null e confiança baixa.',
@@ -78,7 +85,16 @@ export function interpret(raw, model) {
   const alt = clip(raw.alt, 140);
   const note = clip(raw.note, 140);
   const seen = Array.isArray(raw.seen) ? raw.seen.map((s) => clip(String(s), 40)).filter(Boolean).slice(0, 6) : [];
-  const base = { confidence, alt, note, seen, model };
+  const signName = clip(raw.sign_name, 60);
+  const cc = typeof raw.country_guess === 'string' && /^[a-z]{2}$/i.test(raw.country_guess.trim())
+    ? raw.country_guess.trim().toUpperCase() : null;
+  const base = {
+    confidence, alt, note, seen, model,
+    signName: signName && signName.toLowerCase() !== 'null' ? signName : null,
+    countryGuess: cc,
+    countryConfidence: Math.max(0, Math.min(1, Number(raw.country_confidence) || 0)),
+    looksDownloaded: raw.looks_downloaded === true,
+  };
 
   if (raw.is_place_photo === false && confidence >= 0.6) {
     return { ...base, verdict: 'not_place', risk: AI_RISK.not_place,
@@ -121,7 +137,7 @@ export async function checkPhotoAI({ imageUrl, categories, timeoutMs = 12_000, f
       body: JSON.stringify({
         model,
         temperature: 0,
-        max_tokens: 400,
+        max_tokens: 550,
         messages: [{
           role: 'user',
           content: [
@@ -143,4 +159,72 @@ export async function checkPhotoAI({ imageUrl, categories, timeoutMs = 12_000, f
   } finally {
     clearTimeout(timer);
   }
+}
+
+
+/* ─── Geolocalização visual leve (ideia "GEOINT", sem GPS nem metadados) ───
+ * Inspirado em ferramentas como GeoCLIP/StreetCLIP: o FUNDO da foto diz muito
+ * sobre onde ela foi tirada. Aqui usamos só o que um modelo de visão grátis faz
+ * bem e barato, e nunca para descobrir onde uma PESSOA está — só para conferir
+ * se a foto combina com o LUGAR declarado:
+ *
+ *   1. Placa: o nome lido na fachada bate com o nome digitado ou com algum
+ *      estabelecimento do OpenStreetMap ali perto?
+ *   2. Região: o fundo parece ser do país da coordenada declarada?
+ *   3. Imagem baixada: parece banco de fotos, propaganda ou foto da tela?
+ *
+ * Só sinais para o revisor humano: nada aprova nem bloqueia sozinho.
+ */
+
+/** País esperado pela coordenada (por ora só Brasil; fora dele, não opina). */
+export function expectedCountry(lat, lng) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat >= -34 && lat <= 5.5 && lng >= -74.5 && lng <= -32) return 'BR';
+  return null;
+}
+
+/**
+ * @param {object} ai     resultado de checkPhotoAI/interpret
+ * @param {{ name?: string, lat?: number, lng?: number, pois?: {name?: string}[] }} ctx
+ * @returns {{ points: number, text: string, kind: string }[]}
+ */
+export function crossCheckPhoto(ai, { name = '', lat, lng, pois = [] } = {}) {
+  const out = [];
+  if (!ai || ai.verdict === 'unknown') return out;
+  const sure = (ai.confidence || 0) >= 0.6;
+
+  // 1. Placa da fachada
+  if (ai.signName) {
+    const simName = nameSimilarity(ai.signName, name);
+    let best = { sim: 0, name: null };
+    for (const p of Array.isArray(pois) ? pois : []) {
+      const sim = nameSimilarity(ai.signName, p?.name || '');
+      if (sim > best.sim) best = { sim, name: p.name };
+    }
+    if (simName >= 0.5) {
+      out.push({ kind: 'sign_match', points: 0, text: `IA leu na placa "${ai.signName}" — bate com o nome declarado.` });
+    } else if (best.sim >= 0.6) {
+      out.push({ kind: 'sign_match', points: 0, text: `IA leu na placa "${ai.signName}" — bate com "${best.name}" no OpenStreetMap.` });
+    } else if (sure && String(name).trim()) {
+      out.push({
+        kind: 'sign_mismatch', points: AI_RISK.sign_mismatch,
+        text: `IA leu na placa "${ai.signName}", diferente do nome declarado "${String(name).trim().slice(0, 60)}".`,
+      });
+    }
+  }
+
+  // 2. Região pelo fundo da foto
+  const expected = expectedCountry(Number(lat), Number(lng));
+  if (expected && ai.countryGuess && ai.countryGuess !== expected && (ai.countryConfidence || 0) >= 0.75) {
+    out.push({
+      kind: 'region_mismatch', points: AI_RISK.region_mismatch,
+      text: `IA: o fundo da foto parece ser de outro país (${ai.countryGuess}), não do Brasil.`,
+    });
+  }
+
+  // 3. Parece imagem baixada (não repete o aviso de "não é foto de local")
+  if (ai.looksDownloaded && sure && ai.verdict !== 'not_place') {
+    out.push({ kind: 'downloaded', points: AI_RISK.downloaded, text: 'IA: a foto parece baixada da internet (banco de imagens, propaganda ou tela).' });
+  }
+  return out;
 }
