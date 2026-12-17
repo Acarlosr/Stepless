@@ -30,7 +30,7 @@
  * restaura o estado de conexão sem pedir email/código de novo.
  */
 
-const DYNAMIC_ENV_ID = window.DYNAMIC_ENV_ID || '9b978edb-c7e1-425c-93eb-1c042b66dff1';
+const DYNAMIC_ENV_ID = window.DYNAMIC_ENV_ID || '9bb3f6c0-3a7a-4c95-ad91-3a1132e916ca';
 
 // Vem de window.STEPLESS_NETWORK (config/networks.json). Estava chumbado, e com
 // `decimals: 6` para o USDC nativo — que na Arc tem 18. É esse número que a
@@ -100,11 +100,73 @@ export async function initDynamic() {
     }
 
     console.log('[Dynamic] Client inicializado (login por email disponível)');
+    await _completeSocialIfReturning();
   } catch (err) {
     console.warn('[Dynamic] Falha ao inicializar SDK — só MetaMask vai funcionar:', err);
     _client = null;
     _clientMod = null;
   }
+}
+
+// ─── Login com Google (redirecionamento) ─────────────────────────────────────
+/**
+ * No navegador o Dynamic usa REDIRECIONAMENTO (o popup é só no React Native):
+ * signInWithSocialRedirect() leva a pessoa ao Google; ao voltar, a URL traz os
+ * parâmetros do OAuth e completeSocialRedirect() termina o login. Isto roda em
+ * toda página logo após initDynamic(), então qualquer página pode ser a volta.
+ * Ambiente do Dynamic: 9bb3f6c0 (conta senacarlos, 17/12/2026) — Google, e-mail,
+ * carteira EVM embutida e origens stepless.lat / www / stepless.vercel.app.
+ */
+export async function signInWithGoogle() {
+  if (!_clientMod) throw new Error('Login com Google indisponível agora. Tente o e-mail.');
+  try { localStorage.removeItem(WALLET_DISCONNECT_KEY); } catch (_) {}
+  await _clientMod.signInWithSocialRedirect({ provider: 'google', redirectUrl: window.location.href });
+}
+
+async function _completeSocialIfReturning() {
+  if (!_clientMod?.detectSocialRedirectUrl) return;
+  let url;
+  try { url = new URL(window.location.href); } catch (_) { return; }
+  let returning = false;
+  try { returning = await _clientMod.detectSocialRedirectUrl({ url }); } catch (_) { returning = false; }
+  if (!returning) return;
+  try {
+    await _clientMod.completeSocialRedirect({
+      url,
+      // Mesmo motivo do verifyOTP: criar a carteira embutida exige token elevado.
+      requestedScopes: [_clientMod.TokenScope.Credentiallink],
+    });
+    await _finishEmbeddedLogin();
+    try { localStorage.removeItem(WALLET_DISCONNECT_KEY); } catch (_) {}
+    console.log('[Dynamic] Login com Google concluído:', _address);
+  } catch (err) {
+    console.warn('[Dynamic] Falha ao concluir login com Google:', err);
+  } finally {
+    try { _clientMod.clearSocialRedirectParams(); } catch (_) {}
+  }
+}
+
+/** Cria a carteira embutida se faltar e marca a sessão como conectada. */
+async function _finishEmbeddedLogin() {
+  const waas = await _loadWaas();
+  const missingChains = waas.getChainsMissingWaasWalletAccounts();
+  if (missingChains?.length) {
+    await waas.createWaasWalletAccounts({ chains: missingChains });
+  }
+  const accounts = await _clientMod.getWalletAccounts();
+  const address = accounts?.[0]?.address;
+  if (!address) throw new Error('Conta criada, mas sem endereço retornado.');
+  _address = address;
+  // Stub seguro: essa wallet nunca precisa assinar nada neste app
+  // (todas as transações passam pelo relayer no backend).
+  _walletClient = {
+    request: async () => {
+      throw new Error('Esta conta (login por e-mail ou Google) não assina transações — não é necessário neste app.');
+    },
+  };
+  _isConnected = true;
+  _notify();
+  return _address;
 }
 
 // ─── tryRestoreSession ──────────────────────────────────────────────────────
@@ -210,13 +272,19 @@ function _buildModal() {
   el.id = 'stepless-wallet-modal';
   el.className = 'sw-modal-overlay hidden';
   el.innerHTML = `
-    <div class="sw-modal-card" role="dialog" aria-modal="true" aria-label="Conectar wallet">
+    <div class="sw-modal-card" role="dialog" aria-modal="true" aria-label="Entrar no Stepless">
       <button type="button" class="sw-modal-close" aria-label="Fechar">✕</button>
-      <h3>Conecte sua Wallet</h3>
-      <p class="sw-modal-sub">Entre com seu email — a gente cria uma wallet pra você na hora, sem instalar nada.</p>
+      <h3>Entrar no Stepless</h3>
+      <p class="sw-modal-sub">Use sua conta do Google ou seu e-mail. Não precisa instalar nada nem entender de cripto.</p>
+
+      <button type="button" id="sw-google-btn" class="btn btn-primary btn-block sw-google-btn">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" style="vertical-align:-4px;margin-right:8px;background:#fff;border-radius:50%;padding:2px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google
+      </button>
+
+      <div class="sw-modal-divider"><span>ou com e-mail</span></div>
 
       <form id="sw-email-form" class="sw-step">
-        <label for="sw-email-input">Email</label>
+        <label for="sw-email-input">E-mail</label>
         <input type="email" id="sw-email-input" placeholder="seu@email.com" required autocomplete="email" />
         <button type="submit" class="btn btn-primary btn-block" style="margin-top:.75rem">Enviar código</button>
       </form>
@@ -231,9 +299,7 @@ function _buildModal() {
 
       <p id="sw-modal-error" class="sw-modal-error hidden"></p>
 
-      <div class="sw-modal-divider"><span>ou</span></div>
-
-      <button type="button" id="sw-metamask-btn" class="btn btn-secondary btn-block">🦊 Usar MetaMask</button>
+      <button type="button" id="sw-metamask-btn" class="btn btn-ghost btn-block sw-crypto-link">Já uso carteira cripto (MetaMask)</button>
     </div>
   `;
   document.body.appendChild(el);
@@ -330,28 +396,9 @@ function _openModal({ resolve, reject }) {
         requestedScopes: [_clientMod.TokenScope.Credentiallink],
       });
 
-      // A wallet embedded não é criada automaticamente — precisa chamar
-      // createWaasWalletAccounts() explicitamente pras chains que faltarem.
-      const waas = await _loadWaas();
-      const missingChains = waas.getChainsMissingWaasWalletAccounts();
-      if (missingChains?.length) {
-        await waas.createWaasWalletAccounts({ chains: missingChains });
-      }
-
-      const accounts = await _clientMod.getWalletAccounts();
-      const address = accounts?.[0]?.address;
-      if (!address) throw new Error('Wallet criada, mas sem endereço retornado.');
-
-      _address = address;
-      // Stub seguro: essa wallet nunca precisa assinar nada neste app
-      // (todas as transações passam pelo relayer no backend).
-      _walletClient = {
-        request: async () => {
-          throw new Error('Esta wallet (login por email) não assina transações — não é necessário neste app.');
-        },
-      };
-      _isConnected = true;
-      _notify();
+      // A wallet embedded não é criada automaticamente — _finishEmbeddedLogin()
+      // chama createWaasWalletAccounts() para as chains que faltarem.
+      await _finishEmbeddedLogin();
 
       close();
       resolve({ address: _address, walletClient: _walletClient, provider: _walletClient });
@@ -359,6 +406,19 @@ function _openModal({ resolve, reject }) {
       _showError(el, err?.message || 'Código inválido. Tente de novo.');
     } finally {
       btn.disabled = false; btn.textContent = originalLabel;
+    }
+  };
+
+  el.querySelector('#sw-google-btn').onclick = async () => {
+    _clearError(el);
+    const btn = el.querySelector('#sw-google-btn');
+    btn.disabled = true;
+    try {
+      // Sai da página para o Google; a volta é tratada em initDynamic().
+      await signInWithGoogle();
+    } catch (err) {
+      btn.disabled = false;
+      _showError(el, err?.message || 'Não foi possível abrir o Google. Tente o e-mail.');
     }
   };
 

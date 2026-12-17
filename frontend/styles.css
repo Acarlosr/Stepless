@@ -2613,3 +2613,7 @@ body.side-menu-open { overflow: hidden; }
 .access-banner.partial { background: rgba(217,119,6,.12); color: #b45309; border: 1px solid rgba(217,119,6,.4); }
 [data-theme="dark"] .access-banner.none { color: #fca5a5; }
 [data-theme="dark"] .access-banner.partial { color: #fcd34d; }
+
+/* Login: Google em destaque, carteira cripto discreta (modo simples, 17/12/2026) */
+.sw-google-btn { min-height: 52px; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.sw-crypto-link { margin-top: .75rem; font-size: .85rem; color: var(--text-muted); text-decoration: underline; }
