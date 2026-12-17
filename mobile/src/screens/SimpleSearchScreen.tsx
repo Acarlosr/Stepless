@@ -70,10 +70,19 @@ export function verdictFor(p: Pick<Place, 'access' | 'stepHeight' | 'categories'
     if (p.access === 'none') return { v: 'bad', key: 'search.vBad' };
     return { v: 'good', key: 'search.vGood' };
   }
-  // cadeira de rodas e "todos": o estado de acesso registrado
-  if (p.access === 'none' || step === 'high') return { v: 'bad', key: step ? 'search.vStepHigh' : 'search.vBad' };
+  if (need === 'all') {
+    // Visão geral: o estado registrado, sem focar numa necessidade.
+    if (p.access === 'none') return { v: 'bad', key: 'search.vBad' };
+    if (p.access === 'partial') return { v: 'warn', key: 'search.vPartial' };
+    return { v: 'good', key: 'search.vAccessible' };
+  }
+  // Cadeira de rodas: qualquer degrau médio ou alto impede a entrada.
+  // O texto sempre diz a altura REAL registrada (antes, "sem acessibilidade"
+  // com degrau médio aparecia como "degrau alto" — feedback do teste 16/12).
+  if (step === 'high') return { v: 'bad', key: 'search.vStepHigh' };
   if (step === 'medium') return { v: 'bad', key: 'search.vStepMedium' };
-  if (step === 'small') return { v: 'warn', key: 'search.vStepSmall' };
+  if (step === 'small') return { v: p.access === 'none' ? 'bad' : 'warn', key: 'search.vStepSmall' };
+  if (p.access === 'none') return { v: 'bad', key: 'search.vBad' };
   if (p.access === 'partial') return { v: 'warn', key: 'search.vPartial' };
   return { v: 'good', key: has(0) ? 'search.vRamp' : 'search.vGood' };
 }
@@ -235,7 +244,9 @@ export default function SimpleSearchScreen() {
           ListEmptyComponent={
             <View style={styles.center}>
               <Text style={styles.body}>
-                {problem === 'network' ? t('search.networkError') : t('search.empty')}
+                {problem === 'network' ? t('search.networkError')
+                  : need === 'vision' && places.length > 0 ? t('search.emptyVision')
+                  : t('search.empty')}
               </Text>
               <TouchableOpacity style={styles.retry} onPress={load} accessibilityRole="button">
                 <Ionicons name="refresh" size={26} color={Colors.light.primary} />
