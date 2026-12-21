@@ -128,8 +128,16 @@ async function _completeSocialIfReturning() {
   let url;
   try { url = new URL(window.location.href); } catch (_) { return; }
   let returning = false;
-  try { returning = await _clientMod.detectSocialRedirectUrl({ url }); } catch (_) { returning = false; }
+  try { returning = await _clientMod.detectSocialRedirectUrl({ url }); } catch (e) {
+    console.warn('[Dynamic] detectSocialRedirectUrl falhou:', e);
+    returning = false;
+  }
+  // Diagnóstico: a URL de volta tem parâmetros do OAuth mas o SDK não reconheceu?
+  if (!returning && /[?&#](code|state|dynamicOauth|oauth)/i.test(url.search + url.hash)) {
+    console.warn('[Dynamic] URL parece volta do Google, mas não foi reconhecida:', url.search.slice(0, 120));
+  }
   if (!returning) return;
+  console.log('[Dynamic] Voltando do Google — concluindo login…');
   try {
     await _clientMod.completeSocialRedirect({
       url,
@@ -141,6 +149,8 @@ async function _completeSocialIfReturning() {
     console.log('[Dynamic] Login com Google concluído:', _address);
   } catch (err) {
     console.warn('[Dynamic] Falha ao concluir login com Google:', err);
+    _showLoginBanner('Não foi possível concluir o login com Google: '
+      + (err?.message || err) + ' — tente de novo ou entre com e-mail.');
   } finally {
     try { _clientMod.clearSocialRedirectParams(); } catch (_) {}
   }
@@ -167,6 +177,23 @@ async function _finishEmbeddedLogin() {
   _isConnected = true;
   _notify();
   return _address;
+}
+
+/** Aviso visível no topo da página (a pessoa idosa não abre o console). */
+function _showLoginBanner(msg) {
+  try {
+    const b = document.createElement('div');
+    b.setAttribute('role', 'alert');
+    b.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:#FEE2E2;color:#7F1D1D;'
+      + 'border:2px solid #DC2626;border-radius:12px;padding:14px 16px;font:600 16px/1.4 system-ui,sans-serif;';
+    b.textContent = msg;
+    const x = document.createElement('button');
+    x.textContent = '✕'; x.setAttribute('aria-label', 'Fechar aviso');
+    x.style.cssText = 'float:right;background:none;border:0;font-size:20px;cursor:pointer;color:#7F1D1D';
+    x.onclick = () => b.remove();
+    b.prepend(x);
+    (document.body || document.documentElement).appendChild(b);
+  } catch (_) {}
 }
 
 // ─── tryRestoreSession ──────────────────────────────────────────────────────
