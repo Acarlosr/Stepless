@@ -6,8 +6,12 @@
  * número com um código postal russo parecido. Agora:
  *   1. CEP (00000-000 ou 00000000) → ViaCEP (Correios) devolve rua, bairro e
  *      cidade → aí sim o Nominatim localiza, restrito ao Brasil.
- *   2. Texto livre em português → tenta primeiro no Brasil; se não achar,
- *      busca no mundo todo ("Lisboa, Portugal" continua funcionando).
+ *   2. Texto livre → busca no Brasil E no mundo ao mesmo tempo. Fica com o
+ *      Brasil, a não ser que o resultado do mundo seja uma cidade/país muito
+ *      mais conhecido (importância do Nominatim bem maior). Antes, "Lisboa"
+ *      virava Lisboa (BA) e "Germany" virava uma rua em Santa Maria (RS).
+ *      O outro candidato volta em `alt`, para a página oferecer "Você quis
+ *      dizer…?".
  *   3. Sempre devolve `label` legível para a página MOSTRAR o que achou — se
  *      cair no lugar errado, a pessoa percebe na hora.
  */
@@ -22,12 +26,44 @@ export class GeocodeNotFound extends Error {
   }
 }
 
-async function nominatim(params, lang) {
-  const qs = new URLSearchParams({ format: 'json', limit: '1', 'accept-language': lang, ...params });
+async function nominatimAll(params, lang, limit = 1) {
+  const qs = new URLSearchParams({ format: 'json', limit: String(limit), 'accept-language': lang, ...params });
   const r = await fetch(`${NOMINATIM}?${qs}`, { headers: { Accept: 'application/json' } });
-  if (!r.ok) return null;
-  const [hit] = await r.json();
-  return hit ? { lat: Number(hit.lat), lng: Number(hit.lon), label: hit.display_name } : null;
+  if (!r.ok) return [];
+  const list = await r.json();
+  return (Array.isArray(list) ? list : []).map((hit) => ({
+    lat: Number(hit.lat),
+    lng: Number(hit.lon),
+    label: hit.display_name,
+    importance: Number(hit.importance) || 0,
+    kind: `${hit.class || ''}:${hit.type || ''}`,
+  }));
+}
+
+async function nominatim(params, lang) {
+  const [hit] = await nominatimAll(params, lang, 1);
+  return hit || null;
+}
+
+/** Cidade, estado, país ou região — o tipo de coisa que alguém busca ao viajar. */
+export function isPlaceLevel(kind) {
+  return /^(place:(city|town|village|country|state|region|province|county|municipality|island|suburb)|boundary:administrative)$/.test(kind || '');
+}
+
+/**
+ * Escolhe entre o melhor resultado do Brasil e o do mundo.
+ * Mundo ganha só quando é um lugar "de viagem" (cidade/país) e bem mais
+ * conhecido que o achado no Brasil — o público principal continua brasileiro.
+ */
+export function pickBest(br, world) {
+  if (!br) return { best: world || null, alt: null };
+  if (!world) return { best: br, alt: null };
+  const same = Math.abs(br.lat - world.lat) < 0.01 && Math.abs(br.lng - world.lng) < 0.01;
+  if (same) return { best: br, alt: null };
+  if (isPlaceLevel(world.kind) && world.importance >= br.importance + 0.25) {
+    return { best: world, alt: br };
+  }
+  return { best: br, alt: isPlaceLevel(world.kind) && world.importance >= 0.5 ? world : null };
 }
 
 async function fromCep(digits, lang) {
@@ -63,12 +99,12 @@ export async function geocode(query, lang = 'pt') {
   const cep = q.match(CEP_RE);
   if (cep) return fromCep(cep[1] + cep[2], acceptLang);
 
-  // Público principal é brasileiro: em português, prioriza o Brasil.
-  if (lang === 'pt') {
-    const br = await nominatim({ q, countrycodes: 'br' }, acceptLang);
-    if (br) return br;
-  }
-  const world = await nominatim({ q }, acceptLang);
-  if (world) return world;
+  // Brasil e mundo em paralelo; ver pickBest() para a regra de escolha.
+  const [brList, worldList] = await Promise.all([
+    lang === 'pt' ? nominatimAll({ q, countrycodes: 'br' }, acceptLang, 1) : Promise.resolve([]),
+    nominatimAll({ q }, acceptLang, 1),
+  ]);
+  const { best, alt } = pickBest(brList[0] || null, worldList[0] || null);
+  if (best) return { lat: best.lat, lng: best.lng, label: best.label, alt: alt ? { lat: alt.lat, lng: alt.lng, label: alt.label } : null };
   throw new GeocodeNotFound(q);
 }
