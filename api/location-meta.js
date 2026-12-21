@@ -25,6 +25,7 @@ import {
   validateCheck, appendCheck, summarizeChecks, hashIp, checkKey, voteKey,
   CHECK_REPEAT_DAYS, CHECK_DAILY_PER_IP, FLAGGED_KEY,
 } from './_check.js';
+import { fetchOsmAccessible, osmCellKey, OSM_CACHE_SECONDS } from './_osm.js';
 
 async function upstash(url, token, cmd) {
   const r = await fetch(url, {
@@ -79,6 +80,38 @@ async function handleCheck(req, res, url, token) {
   return res.status(200).json({ success: true, check: summarizeChecks(history) });
 }
 
+/**
+ * Locais com acessibilidade marcada no OpenStreetMap perto de um ponto
+ * (api/_osm.js). Cache de 24 h por célula de ~1 km para poupar o Overpass.
+ * Body: { action:'osm', lat, lng } → { success, places:[…], attribution }
+ */
+async function handleOsm(req, res, url, token) {
+  const lat = Number(req.body?.lat), lng = Number(req.body?.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+    return res.status(400).json({ success: false, error: 'Coordenada inválida.' });
+  }
+  const attribution = '© colaboradores do OpenStreetMap (ODbL)';
+  const key = osmCellKey(lat, lng);
+  try {
+    const cached = await upstash(url, token, ['GET', key]);
+    if (cached) return res.status(200).json({ success: true, places: JSON.parse(cached), attribution, cached: true });
+  } catch (_) { /* sem cache: segue */ }
+
+  if (!(await store.rateLimit(`osm:${clientIp(req)}`, 20, 60))) {
+    return res.status(429).json({ success: false, error: 'Muitas buscas. Aguarde um minuto.' });
+  }
+  try {
+    // Consulta pelo CENTRO da célula: quem está na mesma célula reaproveita.
+    const places = await fetchOsmAccessible(Number(lat.toFixed(2)), Number(lng.toFixed(2)));
+    try { await upstash(url, token, ['SET', key, JSON.stringify(places), 'EX', String(OSM_CACHE_SECONDS)]); } catch (_) {}
+    return res.status(200).json({ success: true, places, attribution });
+  } catch (err) {
+    console.warn('[osm] Overpass indisponível:', err?.message || err);
+    // Acessório: falha vira lista vazia, nunca quebra a busca.
+    return res.status(200).json({ success: true, places: [], attribution, unavailable: true });
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -95,6 +128,8 @@ export default async function handler(req, res) {
     // Não configurado ainda — devolve vazio em vez de erro, frontend cai no fallback.
     return res.status(200).json({ meta: {}, configured: false });
   }
+
+  if (req.body?.action === 'osm') return handleOsm(req, res, url, token);
 
   if (req.body?.action === 'check') {
     try {

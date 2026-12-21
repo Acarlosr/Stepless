@@ -115,6 +115,7 @@ const resources = {
         changedWarn: "Alguém avisou que mudou",
         notVerified: "Ainda aguardando conferência",
         directions: "Como chegar",
+        fromOsm: "Do OpenStreetMap · ainda não conferido pelo Stepless (© colaboradores do OpenStreetMap)",
       },
 
 
@@ -511,6 +512,7 @@ const resources = {
         changedWarn: "Someone reported a change",
         notVerified: "Still waiting for review",
         directions: "Get directions",
+        fromOsm: "From OpenStreetMap · not yet checked by Stepless (© OpenStreetMap contributors)",
       },
 
 
@@ -907,6 +909,7 @@ const resources = {
         changedWarn: "Alguien avisó que cambió",
         notVerified: "Aún esperando revisión",
         directions: "Cómo llegar",
+        fromOsm: "De OpenStreetMap · aún no verificado por Stepless (© colaboradores de OpenStreetMap)",
       },
 
 

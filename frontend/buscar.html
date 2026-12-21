@@ -441,6 +441,13 @@
       <div class="results-grid" id="results-grid" role="list" aria-label="Locais acessíveis encontrados" data-i18n-aria-label="results_aria"></div>
     </div>
 
+    <!-- Locais do OpenStreetMap (api/_osm.js) — separados dos do Stepless (ODbL) -->
+    <section id="osm-section" class="container hidden" style="padding-bottom:32px;" aria-labelledby="osm-title">
+      <h2 id="osm-title" style="font-size:1.15rem;margin:8px 0 4px;"></h2>
+      <p id="osm-sub" style="font-size:.9rem;color:var(--text-muted);margin:0 0 12px;"></p>
+      <div class="results-grid" id="osm-grid" role="list"></div>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-top:12px;"><a id="osm-attrib" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"></a></p>
+    </section>
   </main>
 
   <!-- ════════════════════ Footer ════════════════════ -->
@@ -536,7 +543,7 @@
         cat_braille: 'Braile',
         cat_other: 'Outro',
         cat_entrance: 'Entrada', cat_room: 'Quarto adaptado',
-        filter_barriers: "⚠️ Barreiras", access_none_badge: "❌ Sem acessibilidade", access_partial_badge: "⚠️ Acessibilidade parcial", step_small: "degrau pequeno (até 5 cm)", step_medium: "degrau médio (até 15 cm)", step_high: "degrau alto (mais de 15 cm)", cat_20: "Degrau/escada sem rampa", cat_21: "Porta estreita", cat_22: "Sem banheiro adaptado", cat_23: "Sem vaga PCD", cat_24: "Sem elevador / quebrado", cat_25: "Calçada ruim / obstáculo", cat_26: "Outra barreira", check_same_btn: "✔ Continua igual", check_changed_btn: "✎ Mudou algo", check_q: "O que mudou?", check_r_closed: "Fechou / mudou de endereço", check_r_barrier: "Agora tem barreira ou obra", check_r_improved: "Ficou mais acessível", check_r_wrong: "Informação errada", check_r_other: "Outra mudança", check_cancel: "Cancelar", check_locating: "Pegando sua localização…", check_sending: "Enviando…", check_thanks: "Obrigado! Sua checagem ajuda todo mundo.", check_need_gps: "Ative a localização do celular. Só dá para checar estando no local.", check_confirmed: "✔ Confirmado no local {when}", check_confirmed_n: "✔ Confirmado no local {when} · {count} checagens", check_changed: "⚠️ Avisaram que mudou {when}: {reason}", check_changed_n: "⚠️ {count} pessoas avisaram que mudou (última {when}: {reason})", check_hint: "Está no local? Ajude a manter o mapa certo.", check_today: "hoje", check_reviewed: " · confirmado pela revisão",
+        filter_barriers: "⚠️ Barreiras", access_none_badge: "❌ Sem acessibilidade", access_partial_badge: "⚠️ Acessibilidade parcial", step_small: "degrau pequeno (até 5 cm)", step_medium: "degrau médio (até 15 cm)", step_high: "degrau alto (mais de 15 cm)", cat_20: "Degrau/escada sem rampa", cat_21: "Porta estreita", cat_22: "Sem banheiro adaptado", cat_23: "Sem vaga PCD", cat_24: "Sem elevador / quebrado", cat_25: "Calçada ruim / obstáculo", cat_26: "Outra barreira", check_same_btn: "✔ Continua igual", check_changed_btn: "✎ Mudou algo", check_q: "O que mudou?", check_r_closed: "Fechou / mudou de endereço", check_r_barrier: "Agora tem barreira ou obra", check_r_improved: "Ficou mais acessível", check_r_wrong: "Informação errada", check_r_other: "Outra mudança", check_cancel: "Cancelar", check_locating: "Pegando sua localização…", check_sending: "Enviando…", check_thanks: "Obrigado! Sua checagem ajuda todo mundo.", check_need_gps: "Ative a localização do celular. Só dá para checar estando no local.", check_confirmed: "✔ Confirmado no local {when}", check_confirmed_n: "✔ Confirmado no local {when} · {count} checagens", check_changed: "⚠️ Avisaram que mudou {when}: {reason}", check_changed_n: "⚠️ {count} pessoas avisaram que mudou (última {when}: {reason})", check_hint: "Está no local? Ajude a manter o mapa certo.", check_today: "hoje", check_reviewed: " · confirmado pela revisão", osm_title: "Também no OpenStreetMap", osm_sub: "Lugares marcados por voluntários do OpenStreetMap. Ainda não conferidos pelo Stepless.", osm_yes: "✅ Marcado como acessível", osm_limited: "⚠️ Marcado como acessível em parte", osm_no: "❌ Marcado como sem acessibilidade", osm_toilet: "🚻 Tem banheiro adaptado", osm_unverified: "Ainda não conferido pelo Stepless", osm_confirm: "📸 Está aí? Confirme com uma foto", osm_attrib: "Dados © colaboradores do OpenStreetMap (licença ODbL)",
         loading_read_count: 'Lendo {count} local(is) da blockchain...',
         result_count_one: '1 local encontrado',
         result_count_many: '{count} locais encontrados',
@@ -610,7 +617,7 @@
         cat_braille: 'Braille',
         cat_other: 'Other',
         cat_entrance: 'Entrance', cat_room: 'Accessible room',
-        filter_barriers: "⚠️ Barriers", access_none_badge: "❌ Not accessible", access_partial_badge: "⚠️ Partially accessible", step_small: "small step (up to 5 cm)", step_medium: "medium step (up to 15 cm)", step_high: "high step (over 15 cm)", cat_20: "Step/stairs, no ramp", cat_21: "Narrow door", cat_22: "No accessible restroom", cat_23: "No accessible parking", cat_24: "No elevator / broken", cat_25: "Bad sidewalk / obstacle", cat_26: "Other barrier", check_same_btn: "✔ Still the same", check_changed_btn: "✎ Something changed", check_q: "What changed?", check_r_closed: "Closed / moved", check_r_barrier: "Now has a barrier or construction", check_r_improved: "Became more accessible", check_r_wrong: "Wrong information", check_r_other: "Other change", check_cancel: "Cancel", check_locating: "Getting your location…", check_sending: "Sending…", check_thanks: "Thanks! Your check helps everyone.", check_need_gps: "Turn on your phone's location. You can only check while at the place.", check_confirmed: "✔ Confirmed on site {when}", check_confirmed_n: "✔ Confirmed on site {when} · {count} checks", check_changed: "⚠️ Reported as changed {when}: {reason}", check_changed_n: "⚠️ {count} people reported a change (latest {when}: {reason})", check_hint: "At the place? Help keep the map right.", check_today: "today", check_reviewed: " · confirmed by review",
+        filter_barriers: "⚠️ Barriers", access_none_badge: "❌ Not accessible", access_partial_badge: "⚠️ Partially accessible", step_small: "small step (up to 5 cm)", step_medium: "medium step (up to 15 cm)", step_high: "high step (over 15 cm)", cat_20: "Step/stairs, no ramp", cat_21: "Narrow door", cat_22: "No accessible restroom", cat_23: "No accessible parking", cat_24: "No elevator / broken", cat_25: "Bad sidewalk / obstacle", cat_26: "Other barrier", check_same_btn: "✔ Still the same", check_changed_btn: "✎ Something changed", check_q: "What changed?", check_r_closed: "Closed / moved", check_r_barrier: "Now has a barrier or construction", check_r_improved: "Became more accessible", check_r_wrong: "Wrong information", check_r_other: "Other change", check_cancel: "Cancel", check_locating: "Getting your location…", check_sending: "Sending…", check_thanks: "Thanks! Your check helps everyone.", check_need_gps: "Turn on your phone's location. You can only check while at the place.", check_confirmed: "✔ Confirmed on site {when}", check_confirmed_n: "✔ Confirmed on site {when} · {count} checks", check_changed: "⚠️ Reported as changed {when}: {reason}", check_changed_n: "⚠️ {count} people reported a change (latest {when}: {reason})", check_hint: "At the place? Help keep the map right.", check_today: "today", check_reviewed: " · confirmed by review", osm_title: "Also on OpenStreetMap", osm_sub: "Places tagged by OpenStreetMap volunteers. Not yet checked by Stepless.", osm_yes: "✅ Tagged as accessible", osm_limited: "⚠️ Tagged as partly accessible", osm_no: "❌ Tagged as not accessible", osm_toilet: "🚻 Has an accessible restroom", osm_unverified: "Not yet checked by Stepless", osm_confirm: "📸 Are you there? Confirm with a photo", osm_attrib: "Data © OpenStreetMap contributors (ODbL license)",
         loading_read_count: 'Reading {count} location(s) from the blockchain...',
         result_count_one: '1 place found',
         result_count_many: '{count} places found',
@@ -684,7 +691,7 @@
         cat_braille: 'Braille',
         cat_other: 'Otro',
         cat_entrance: 'Entrada', cat_room: 'Habitación adaptada',
-        filter_barriers: "⚠️ Barreras", access_none_badge: "❌ Sin accesibilidad", access_partial_badge: "⚠️ Accesibilidad parcial", step_small: "escalón pequeño (hasta 5 cm)", step_medium: "escalón medio (hasta 15 cm)", step_high: "escalón alto (más de 15 cm)", cat_20: "Escalón/escalera sin rampa", cat_21: "Puerta estrecha", cat_22: "Sin baño adaptado", cat_23: "Sin estacionamiento accesible", cat_24: "Sin ascensor / averiado", cat_25: "Acera mala / obstáculo", cat_26: "Otra barrera", check_same_btn: "✔ Sigue igual", check_changed_btn: "✎ Algo cambió", check_q: "¿Qué cambió?", check_r_closed: "Cerró / se mudó", check_r_barrier: "Ahora tiene barrera u obra", check_r_improved: "Es más accesible", check_r_wrong: "Información incorrecta", check_r_other: "Otro cambio", check_cancel: "Cancelar", check_locating: "Obteniendo tu ubicación…", check_sending: "Enviando…", check_thanks: "¡Gracias! Tu verificación ayuda a todos.", check_need_gps: "Activa la ubicación del celular. Solo puedes verificar estando en el lugar.", check_confirmed: "✔ Confirmado en el lugar {when}", check_confirmed_n: "✔ Confirmado en el lugar {when} · {count} verificaciones", check_changed: "⚠️ Avisaron que cambió {when}: {reason}", check_changed_n: "⚠️ {count} personas avisaron un cambio (último {when}: {reason})", check_hint: "¿Estás en el lugar? Ayuda a mantener el mapa correcto.", check_today: "hoy", check_reviewed: " · confirmado por la revisión",
+        filter_barriers: "⚠️ Barreras", access_none_badge: "❌ Sin accesibilidad", access_partial_badge: "⚠️ Accesibilidad parcial", step_small: "escalón pequeño (hasta 5 cm)", step_medium: "escalón medio (hasta 15 cm)", step_high: "escalón alto (más de 15 cm)", cat_20: "Escalón/escalera sin rampa", cat_21: "Puerta estrecha", cat_22: "Sin baño adaptado", cat_23: "Sin estacionamiento accesible", cat_24: "Sin ascensor / averiado", cat_25: "Acera mala / obstáculo", cat_26: "Otra barrera", check_same_btn: "✔ Sigue igual", check_changed_btn: "✎ Algo cambió", check_q: "¿Qué cambió?", check_r_closed: "Cerró / se mudó", check_r_barrier: "Ahora tiene barrera u obra", check_r_improved: "Es más accesible", check_r_wrong: "Información incorrecta", check_r_other: "Otro cambio", check_cancel: "Cancelar", check_locating: "Obteniendo tu ubicación…", check_sending: "Enviando…", check_thanks: "¡Gracias! Tu verificación ayuda a todos.", check_need_gps: "Activa la ubicación del celular. Solo puedes verificar estando en el lugar.", check_confirmed: "✔ Confirmado en el lugar {when}", check_confirmed_n: "✔ Confirmado en el lugar {when} · {count} verificaciones", check_changed: "⚠️ Avisaron que cambió {when}: {reason}", check_changed_n: "⚠️ {count} personas avisaron un cambio (último {when}: {reason})", check_hint: "¿Estás en el lugar? Ayuda a mantener el mapa correcto.", check_today: "hoy", check_reviewed: " · confirmado por la revisión", osm_title: "También en OpenStreetMap", osm_sub: "Lugares marcados por voluntarios de OpenStreetMap. Aún no verificados por Stepless.", osm_yes: "✅ Marcado como accesible", osm_limited: "⚠️ Marcado como accesible en parte", osm_no: "❌ Marcado como sin accesibilidad", osm_toilet: "🚻 Tiene baño adaptado", osm_unverified: "Aún no verificado por Stepless", osm_confirm: "📸 ¿Estás ahí? Confírmalo con una foto", osm_attrib: "Datos © colaboradores de OpenStreetMap (licencia ODbL)",
         loading_read_count: 'Leyendo {count} lugar(es) de la blockchain...',
         result_count_one: '1 lugar encontrado',
         result_count_many: '{count} lugares encontrados',
@@ -1239,6 +1246,72 @@
       }
     });
 
+    // ── Locais do OpenStreetMap (não verificados) ─────────
+    let osmPlaces = [];
+    let osmFor = null;
+    async function loadOsm(lat, lng) {
+      const key = `${lat.toFixed(2)},${lng.toFixed(2)}`;
+      if (osmFor === key) return;
+      osmFor = key;
+      try {
+        const r = await fetch('/api/location-meta', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'osm', lat, lng }),
+        });
+        const data = await r.json().catch(() => ({}));
+        osmPlaces = Array.isArray(data.places) ? data.places : [];
+      } catch (_) { osmPlaces = []; }
+      renderOsm();
+      if (searchDone) renderResults();
+    }
+
+    function osmVisible() {
+      if (userLat === null || !osmPlaces.length) return [];
+      if (activeNeed) return [];                              // filtro por necessidade: só dados do Stepless
+      if (activeCat !== 'all' && activeCat !== 'barrier') return [];
+      const radiusKm = Number(document.getElementById('radius-select').value);
+      const maxKm = radiusKm < 9999 ? radiusKm : 3;
+      const stepless = allLocations.filter(l => l.lat != null && l.lng != null);
+      return osmPlaces
+        .filter(p => activeCat !== 'barrier' || p.wheelchair !== 'yes')
+        .filter(p => !stepless.some(l => haversineKm(p.lat, p.lng, l.lat, l.lng) <= 0.035))
+        .map(p => ({ ...p, _dist: haversineKm(userLat, userLng, p.lat, p.lng) }))
+        .filter(p => p._dist <= maxKm)
+        .sort((a, b) => a._dist - b._dist)
+        .slice(0, 20);
+    }
+
+    function renderOsm() {
+      const sec = document.getElementById('osm-section');
+      if (!sec) return;
+      const list = osmVisible();
+      if (!list.length) { sec.classList.add('hidden'); return; }
+      document.getElementById('osm-title').textContent = t('osm_title');
+      document.getElementById('osm-sub').textContent = t('osm_sub');
+      document.getElementById('osm-attrib').textContent = t('osm_attrib');
+      const status = { yes: ['osm_yes', 'var(--success)'], limited: ['osm_limited', '#b45309'], no: ['osm_no', '#dc2626'] };
+      document.getElementById('osm-grid').innerHTML = list.map(p => {
+        const [key, color] = status[p.wheelchair] || status.limited;
+        const dist = p._dist < 1 ? Math.round(p._dist * 1000) + ' m' : p._dist.toFixed(1) + ' km';
+        return `
+          <article class="location-card" role="listitem" style="border-style:dashed;">
+            <p class="location-name">${escapeHtml(p.name)}</p>
+            ${p.kind ? `<p class="location-cat">${escapeHtml(p.kind)}</p>` : ''}
+            <p style="font-weight:700;color:${color};margin:4px 0;">${escapeHtml(t(key))}</p>
+            ${p.toilets === 'yes' ? `<p style="font-size:.85rem;margin:0;">${escapeHtml(t('osm_toilet'))}</p>` : ''}
+            <div class="location-meta">
+              <span class="location-dist">📍 ${dist}</span>
+              <span style="font-size:.78rem;color:var(--text-muted);">${escapeHtml(t('osm_unverified'))}</span>
+            </div>
+            <div class="location-actions">
+              <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">🗺️ ${escapeHtml(t('view_map'))}</a>
+              <a href="dashboard.html">${escapeHtml(t('osm_confirm'))}</a>
+            </div>
+          </article>`;
+      }).join('');
+      sec.classList.remove('hidden');
+    }
+
     function renderResults() {
       const radiusKm = Number(document.getElementById('radius-select').value);
       const grid     = document.getElementById('results-grid');
@@ -1247,6 +1320,7 @@
       // Antes do "nenhum local encontrado": área vazia COM campanha é justamente
       // o melhor convite para mapear.
       updateCampaignNotice();
+      renderOsm();
 
       let filtered = allLocations.filter(loc => {
         // categories === null → local sem metadado salvo (registrado antes dessa feature).
@@ -1377,6 +1451,14 @@
         pts.push([loc.lat, loc.lng]);
       });
 
+      // Locais do OpenStreetMap: bolinhas pequenas, borda tracejada (não verificados).
+      osmVisible().forEach(p => {
+        const fill = p.wheelchair === 'yes' ? '#16a34a' : p.wheelchair === 'no' ? '#dc2626' : '#d97706';
+        window.L.circleMarker([p.lat, p.lng], { radius: 6, color: '#475569', weight: 2, dashArray: '3', fillColor: fill, fillOpacity: 0.7 })
+          .addTo(resultsMarkers)
+          .bindPopup(`<strong>${escapeHtml(p.name)}</strong><br/><span style="color:#667">${escapeHtml(t('osm_unverified'))} · OpenStreetMap</span>`);
+      });
+
       // Se nenhum local tem coordenada, esconde o mapa (evita mapa vazio).
       el.style.display = pts.length ? 'block' : 'none';
       if (pts.length === 1) resultsMap.setView(pts[0], 15);
@@ -1400,6 +1482,7 @@
         }
         autoExpandRadiusIfEmpty();
         renderResults();
+        loadOsm(lat, lng);
       } catch (err) {
         console.error(err);
         setStatus(`❌ ${t('error_prefix')}: ${err.message}`);
@@ -1438,6 +1521,7 @@
     // ── Carregar TODOS os locais sem filtro de localização ──
     async function searchAll() {
       userLat = null; userLng = null;
+      document.getElementById('osm-section')?.classList.add('hidden');
       showState('loading');
       document.getElementById('loading-msg').textContent = t('loading_all');
       try {

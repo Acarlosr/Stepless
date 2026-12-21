@@ -214,11 +214,11 @@ function buildQuery(lat, lng, radius) {
 out center 120;`;
 }
 
-async function fetchOverpass(query) {
+export async function fetchOverpass(query, timeoutMs = OVERPASS_TIMEOUT_MS) {
   let lastErr = null;
   for (const endpoint of OVERPASS_ENDPOINTS) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), OVERPASS_TIMEOUT_MS);
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
       const res = await fetch(endpoint, {
         method: 'POST',

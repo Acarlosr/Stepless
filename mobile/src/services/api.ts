@@ -290,3 +290,33 @@ export async function fetchLocationMeta(
     return {};
   }
 }
+
+export interface OsmPlace {
+  osmId: string;
+  name: string;
+  lat: number;
+  lng: number;
+  wheelchair: 'yes' | 'limited' | 'no';
+  toilets: 'yes' | 'no' | null;
+  kind: string | null;
+}
+
+/**
+ * Locais com acessibilidade marcada no OpenStreetMap perto do ponto
+ * (api/_osm.js via /api/location-meta action 'osm'). Não verificados pelo
+ * Stepless — a tela precisa dizer isso e citar o OpenStreetMap (ODbL).
+ */
+export async function fetchOsmPlaces(lat: number, lng: number): Promise<OsmPlace[]> {
+  try {
+    const resp = await fetch(`${STEPLESS_API_BASE}/api/location-meta`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'osm', lat, lng }),
+    });
+    if (!resp.ok) return [];
+    const data = await resp.json();
+    return Array.isArray(data?.places) ? data.places : [];
+  } catch {
+    return [];
+  }
+}

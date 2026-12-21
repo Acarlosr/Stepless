@@ -27,7 +27,7 @@ import { useTranslation } from 'react-i18next';
 import { Colors } from '../config/colors';
 import { categoryIdsFromMeta } from '../config/categories';
 import { fetchAllOnchainLocations } from '../services/contracts';
-import { fetchLocationMeta } from '../services/api';
+import { fetchLocationMeta, fetchOsmPlaces } from '../services/api';
 import type { TabParamList } from '../navigation/types';
 
 export type Need = 'wheelchair' | 'walker' | 'vision' | 'all';
@@ -44,6 +44,8 @@ interface Place {
   stepHeight: 'small' | 'medium' | 'high' | null;
   verified: boolean;
   changed: boolean;
+  /** 'osm' = marcado por voluntários do OpenStreetMap, ainda não conferido pelo Stepless. */
+  source: 'stepless' | 'osm';
 }
 
 function distanceM(aLat: number, aLng: number, bLat: number, bLng: number): number {
@@ -140,8 +142,33 @@ export default function SimpleSearchScreen() {
           stepHeight: m.stepHeight ?? null,
           verified: l.verifications > 0,
           changed: m.check?.status === 'changed',
+          source: 'stepless',
         });
       });
+
+      // OpenStreetMap: completa o mapa enquanto o Stepless ainda tem poucos
+      // locais. Fica marcado como "não conferido" e não repete o que já existe.
+      if (here) {
+        const osm = await fetchOsmPlaces(here.lat, here.lng);
+        osm.forEach((o) => {
+          const dist = distanceM(here!.lat, here!.lng, o.lat, o.lng);
+          if (dist > 3000) return;
+          if (list.some((s) => s.source === 'stepless' && distanceM(s.lat, s.lng, o.lat, o.lng) <= 35)) return;
+          list.push({
+            hash: `osm:${o.osmId}`,
+            name: o.name,
+            lat: o.lat,
+            lng: o.lng,
+            distM: dist,
+            categories: o.toilets === 'yes' ? [2] : [],
+            access: o.wheelchair === 'yes' ? 'ok' : o.wheelchair === 'no' ? 'none' : 'partial',
+            stepHeight: null,
+            verified: false,
+            changed: false,
+            source: 'osm',
+          });
+        });
+      }
       list.sort((a, b) => a.distM - b.distM);
       setPlaces(list);
     } catch {
@@ -272,7 +299,9 @@ export default function SimpleSearchScreen() {
                   <Text style={[styles.verdictText, { color: vs.color }]}>{verdictText}</Text>
                 </View>
                 {item.changed && <Text style={styles.changed}>⚠️ {t('search.changedWarn')}</Text>}
-                {!item.verified && <Text style={styles.pending}>{t('search.notVerified')}</Text>}
+                {item.source === 'osm'
+                  ? <Text style={styles.pending}>{t('search.fromOsm')}</Text>
+                  : !item.verified && <Text style={styles.pending}>{t('search.notVerified')}</Text>}
                 <TouchableOpacity
                   style={styles.dirBtn}
                   onPress={() => openDirections(item)}
