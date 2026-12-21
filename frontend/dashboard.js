@@ -700,7 +700,13 @@ async function loadRewardHistory() {
     const rows = [];
     for (let i = 0; i < hashes.length; i++) {
       const locationHash = hashes[i];
-      const [, firstContributor, registeredBlock, verificationCount] = locations[i];
+      // getLocation devolve um struct: o viem entrega um OBJETO com nomes
+      // (firstContributor, registeredBlock…), não um array — desestruturar
+      // como array dava "object is not iterable".
+      const loc = locations[i] || {};
+      const firstContributor = loc.firstContributor ?? loc[1];
+      const registeredBlock = loc.registeredBlock ?? loc[2];
+      const verificationCount = loc.verificationCount ?? loc[3] ?? 0n;
       if (firstContributor?.toLowerCase() !== walletAddress.toLowerCase()) continue;
       const addrUrl = `${explorerBase}/address/${cfg.contracts.SteplessOracle}`;
       const verBadge = Number(verificationCount) > 0 ? `<span class="badge badge-success">${verificationCount} verif.</span>` : `<span class="badge badge-info">Aguardando</span>`;
@@ -842,7 +848,7 @@ async function loadMapMarkers(force = false) {
       const meta = metaMap[hashes[i].toLowerCase()] || {};
       const lat = Number(meta.lat), lng = Number(meta.lng);
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-      const [, contributor] = locations[i];
+      const contributor = locations[i]?.firstContributor ?? locations[i]?.[1];
       addMapMarker({ lat, lng, name: meta.name, categories: meta.categories, contributor, txHash: null });
       points.push([lat, lng]);
     }
