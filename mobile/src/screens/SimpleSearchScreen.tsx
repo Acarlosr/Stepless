@@ -28,6 +28,7 @@ import { Colors } from '../config/colors';
 import { categoryIdsFromMeta } from '../config/categories';
 import { fetchAllOnchainLocations } from '../services/contracts';
 import { fetchLocationMeta, fetchOsmPlaces } from '../services/api';
+import { geocodeCity, shortLabel } from '../services/geocode';
 import type { TabParamList } from '../navigation/types';
 
 export type Need = 'wheelchair' | 'walker' | 'vision' | 'all';
@@ -102,19 +103,25 @@ function formatDistance(m: number): string {
 }
 
 export default function SimpleSearchScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation<BottomTabNavigationProp<TabParamList>>();
+  // Centro da busca: null = perto de mim (GPS); ou uma cidade digitada (ex.: Paris).
+  const [center, setCenter] = useState<{ lat: number; lng: number; label: string } | null>(null);
+  const [altCenter, setAltCenter] = useState<{ lat: number; lng: number; label: string } | null>(null);
+  const [cityInput, setCityInput] = useState('');
+  const [geoBusy, setGeoBusy] = useState(false);
+  const [geoError, setGeoError] = useState<string | null>(null);
   const [need, setNeed] = useState<Need>('wheelchair');
   const [places, setPlaces] = useState<Place[]>([]);
   const [loading, setLoading] = useState(true);
   const [problem, setProblem] = useState<'location' | 'network' | null>(null);
   const [query, setQuery] = useState('');
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (c: { lat: number; lng: number } | null) => {
     setLoading(true);
     setProblem(null);
-    let here: { lat: number; lng: number } | null = null;
-    try {
+    let here: { lat: number; lng: number } | null = c;
+    if (!here) try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status === 'granted') {
         const last = await Location.getLastKnownPositionAsync();
@@ -131,6 +138,8 @@ export default function SimpleSearchScreen() {
       onchain.forEach((l) => {
         const m = meta[l.locationHash.toLowerCase()];
         if (!m || typeof m.lat !== 'number' || typeof m.lng !== 'number') return;
+        // Outra cidade: só o que fica perto dela (sem misturar com o Brasil).
+        if (c && distanceM(c.lat, c.lng, m.lat, m.lng) > 30000) return;
         list.push({
           hash: l.locationHash,
           name: m.name || t('search.unnamed'),
@@ -178,7 +187,24 @@ export default function SimpleSearchScreen() {
     }
   }, [t]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(center); }, [load, center]);
+
+  const searchCity = async () => {
+    const q = cityInput.trim();
+    if (!q) return;
+    setGeoBusy(true);
+    setGeoError(null);
+    try {
+      const { best, alt } = await geocodeCity(q, i18n.language || 'pt');
+      if (!best) { setGeoError(t('search.cityNotFound')); return; }
+      setCenter({ lat: best.lat, lng: best.lng, label: shortLabel(best.label) });
+      setAltCenter(alt ? { lat: alt.lat, lng: alt.lng, label: shortLabel(alt.label) } : null);
+    } catch {
+      setGeoError(t('search.networkError'));
+    } finally {
+      setGeoBusy(false);
+    }
+  };
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -246,7 +272,55 @@ export default function SimpleSearchScreen() {
         accessibilityLabel={t('search.namePlaceholder')}
       />
 
-      {problem === 'location' && !loading && (
+      <View style={styles.cityBox}>
+        <Text style={styles.cityTitle}>
+          {center ? t('search.nearCity', { city: center.label }) : t('search.nearMe')}
+        </Text>
+        <View style={styles.cityRow}>
+          <TextInput
+            style={[styles.input, { flex: 1 }]}
+            value={cityInput}
+            onChangeText={setCityInput}
+            onSubmitEditing={searchCity}
+            returnKeyType="search"
+            placeholder={t('search.cityPlaceholder')}
+            placeholderTextColor={Colors.light.textMuted}
+            accessibilityLabel={t('search.cityPlaceholder')}
+          />
+          <TouchableOpacity
+            style={styles.cityBtn}
+            onPress={searchCity}
+            disabled={geoBusy}
+            accessibilityRole="button"
+            accessibilityLabel={t('search.cityGo')}
+          >
+            {geoBusy
+              ? <ActivityIndicator color={Colors.light.onPrimary} />
+              : <Ionicons name="search" size={28} color={Colors.light.onPrimary} />}
+          </TouchableOpacity>
+        </View>
+        {geoError && <Text style={styles.notice}>{geoError}</Text>}
+        {center && altCenter && (
+          <TouchableOpacity
+            onPress={() => { const prev = center; setCenter(altCenter); setAltCenter(prev); }}
+            accessibilityRole="button"
+          >
+            <Text style={styles.link}>{t('search.cityAlt', { city: altCenter.label })}</Text>
+          </TouchableOpacity>
+        )}
+        {center && (
+          <TouchableOpacity
+            style={styles.meBtn}
+            onPress={() => { setCenter(null); setAltCenter(null); setCityInput(''); setGeoError(null); }}
+            accessibilityRole="button"
+          >
+            <Ionicons name="locate" size={24} color={Colors.light.primary} />
+            <Text style={styles.link}>{t('search.backToMe')}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {problem === 'location' && !loading && !center && (
         <Text style={styles.notice}>{t('search.noLocation')}</Text>
       )}
     </View>
@@ -275,7 +349,7 @@ export default function SimpleSearchScreen() {
                   : need === 'vision' && places.length > 0 ? t('search.emptyVision')
                   : t('search.empty')}
               </Text>
-              <TouchableOpacity style={styles.retry} onPress={load} accessibilityRole="button">
+              <TouchableOpacity style={styles.retry} onPress={() => load(center)} accessibilityRole="button">
                 <Ionicons name="refresh" size={26} color={Colors.light.primary} />
                 <Text style={styles.retryText}>{t('search.retry')}</Text>
               </TouchableOpacity>
@@ -339,6 +413,12 @@ const styles = StyleSheet.create({
     minHeight: 60, borderWidth: 2, borderColor: Colors.light.border, borderRadius: 14,
     paddingHorizontal: 16, fontSize: 20, color: Colors.light.text, backgroundColor: Colors.light.surface,
   },
+  cityBox: { gap: 8, padding: 12, borderRadius: 16, backgroundColor: Colors.light.surface },
+  cityTitle: { fontSize: 20, fontWeight: '800', color: Colors.light.text },
+  cityRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  cityBtn: { width: 60, height: 60, borderRadius: 14, backgroundColor: Colors.light.primary, alignItems: 'center', justifyContent: 'center' },
+  meBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 },
+  link: { fontSize: 18, fontWeight: '700', color: Colors.light.primary, textDecorationLine: 'underline' },
   notice: { fontSize: 17, color: Colors.light.warning, fontWeight: '600' },
   body: { fontSize: 19, color: Colors.light.textSecondary, textAlign: 'center', lineHeight: 26 },
   retry: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 56, paddingHorizontal: 20, borderRadius: 14, borderWidth: 2, borderColor: Colors.light.primary },
