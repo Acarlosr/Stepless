@@ -422,6 +422,7 @@
       <div class="state-icon" aria-hidden="true">🔎</div>
       <h2 style="font-size:1.1rem; color:var(--text);" data-i18n="empty_title">Nenhum local encontrado</h2>
       <p><span data-i18n="empty_desc">Nenhum local acessível registrado nessa área ainda.</span> <a href="dashboard.html" data-i18n="empty_cta">Seja o primeiro a mapear!</a></p>
+      <p style="font-size:.9rem;color:var(--text-muted);" data-i18n="empty_city_tip">Dica: para outro país, digite a cidade (ex.: Paris, Lisboa). Os lugares do OpenStreetMap aparecem abaixo quando houver.</p>
     </div>
 
     <!-- Resultados -->
@@ -524,6 +525,7 @@
         loading_desc: 'Consultando a blockchain Arc Testnet...',
         empty_title: 'Nenhum local encontrado',
         empty_desc: 'Nenhum local acessível registrado nessa área ainda.',
+        empty_city_tip: 'Dica: para outro país, digite a cidade (ex.: Paris, Lisboa). Os lugares do OpenStreetMap aparecem abaixo quando houver.',
         empty_cta: 'Seja o primeiro a mapear!',
         radius_all_notice: '⚠️ Raio "Todos" selecionado: a lista abaixo mostra todos os locais cadastrados no sistema, não apenas os próximos da sua busca. Escolha um raio (ex: 5 km) para ver só o que está perto.',
         radius_auto_expanded: '🔎 Não achamos nada no raio original, então ampliamos automaticamente para {km} km e encontramos locais próximos.',
@@ -598,6 +600,7 @@
         loading_desc: 'Querying the Arc Testnet blockchain...',
         empty_title: 'No places found',
         empty_desc: 'No accessible places have been registered in this area yet.',
+        empty_city_tip: 'Tip: for another country, type the city (e.g. Paris, Lisbon). OpenStreetMap places show below when available.',
         empty_cta: 'Be the first to map one!',
         radius_all_notice: '⚠️ "All" radius selected: the list below shows every location registered in the system, not just the ones near your search. Pick a radius (e.g. 5 km) to see only nearby places.',
         radius_auto_expanded: '🔎 No results in the original radius, so we automatically expanded it to {km} km and found nearby places.',
@@ -672,6 +675,7 @@
         loading_desc: 'Consultando la blockchain Arc Testnet...',
         empty_title: 'No se encontraron lugares',
         empty_desc: 'Todavía no hay lugares accesibles registrados en esta área.',
+        empty_city_tip: 'Consejo: para otro país, escribe la ciudad (ej.: París, Lisboa). Los lugares de OpenStreetMap aparecen abajo cuando los hay.',
         empty_cta: '¡Sé el primero en mapear!',
         radius_all_notice: '⚠️ Radio "Todos" seleccionado: la lista muestra todos los lugares registrados en el sistema, no solo los cercanos a tu búsqueda. Elige un radio (ej: 5 km) para ver solo lo cercano.',
         radius_auto_expanded: '🔎 No encontramos nada en el radio original, así que lo ampliamos automáticamente a {km} km y encontramos lugares cercanos.',
@@ -1044,7 +1048,7 @@
     // Sem isso, um local real registrado (com coordenada correta) some da busca
     // só porque fica a, digamos, 6km do centro geocodificado da cidade — o
     // usuário via "Nenhum local encontrado" mesmo tendo cadastrado o local.
-    const RADIUS_TIERS = [1, 5, 10, 50, 9999];
+    const RADIUS_TIERS = [1, 5, 10, 50]; // nunca pula sozinho para "Todos"
     function autoExpandRadiusIfEmpty() {
       const noticeEl = document.getElementById('radius-auto-notice');
       if (noticeEl) noticeEl.classList.add('hidden');
@@ -1471,6 +1475,10 @@
     async function searchNear(lat, lng, label) {
       userLat = lat;
       userLng = lng;
+      // Uma busca por lugar é sempre local: "Todos" aqui misturava locais de
+      // outro país (ex.: buscar "França" e ver São Paulo).
+      const rs = document.getElementById('radius-select');
+      if (rs && Number(rs.value) >= 9999) rs.value = '5';
       setStatus(`📍 ${label}`);
       showState('loading');
 
