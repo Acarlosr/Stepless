@@ -143,6 +143,30 @@
        ════════════════════════════════════════════════ -->
   <main id="main" role="main">
 
+    <!-- ── Abertura em vídeo (inspirada no Project Sidewalk) ──
+         Vídeo mudo, decorativo, em loop. Sem autoplay para quem pede
+         movimento reduzido; botão de pausa sempre visível (WCAG 2.2.2).
+         Se o arquivo não carregar, a seção vira um fundo azul com o texto. -->
+    <section class="video-intro" aria-labelledby="intro-title">
+      <video class="video-intro__media" id="intro-video" muted loop playsinline preload="metadata"
+             poster="assets/video/abertura.jpg" aria-hidden="true" tabindex="-1">
+        <source src="assets/video/abertura.mp4" type="video/mp4">
+      </video>
+      <div class="video-intro__shade" aria-hidden="true"></div>
+      <div class="container video-intro__content">
+        <h1 class="video-intro__title" id="intro-title" data-i18n="intro_title">Um caminho para todos</h1>
+        <p class="video-intro__sub" data-i18n="intro_sub">Veja antes de sair de casa se dá para entrar. Mapeado por quem esteve lá.</p>
+        <div class="video-intro__actions">
+          <a href="#home-accessible-search" class="btn btn-primary btn-lg" data-i18n="intro_cta_search">Procurar um lugar</a>
+          <a href="dashboard.html" class="btn btn-lg video-intro__ghost" data-i18n="intro_cta_map">Mapear um lugar</a>
+        </div>
+      </div>
+      <button type="button" class="video-intro__pause" id="intro-pause" aria-pressed="false"
+              data-i18n-aria-label="intro_pause" aria-label="Pausar vídeo">
+        <span aria-hidden="true" id="intro-pause-icon">❚❚</span>
+      </button>
+    </section>
+
     <!-- ── Hero ── -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="container">
@@ -184,9 +208,9 @@
         </div>
 
         <p class="hero-eyebrow" data-i18n="hero_eyebrow">Acessibilidade para sua vida real</p>
-        <h1 class="hero-title" id="hero-title" data-i18n="hero_title">
+        <h2 class="hero-title" id="hero-title" data-i18n="hero_title">
           Encontre lugares onde você pode entrar, circular e ser atendido com autonomia
-        </h1>
+        </h2>
         <p class="hero-subtitle" data-i18n="hero_subtitle">
           Para pessoas com deficiência, idosos e quem tem mobilidade reduzida: veja rampas, elevadores, banheiros acessíveis, vagas PCD e quartos adaptados antes de sair de casa ou reservar uma viagem.
         </p>
@@ -795,6 +819,7 @@
         nav_problem: "Problema", nav_solution: "Solução", nav_how: "Como funciona",
         nav_rewards: "Recompensas", nav_tech: "Tecnologia", nav_roadmap: "Próximos passos",
         nav_search: "Buscar", nav_dashboard: "Mapear um local", connect_wallet: "Entrar", disconnect_wallet: "Desconectar",
+        intro_title: "Um caminho para todos", intro_sub: "Veja antes de sair de casa se dá para entrar. Mapeado por quem esteve lá.", intro_cta_search: "Procurar um lugar", intro_cta_map: "Mapear um lugar", intro_pause: "Pausar vídeo", intro_play: "Tocar vídeo",
         hero_eyebrow: "Acessibilidade para sua vida real", hero_title: "Encontre lugares onde você pode entrar, circular e ser atendido com autonomia",
         hero_subtitle: "Para pessoas com deficiência, idosos e quem tem mobilidade reduzida: veja rampas, elevadores, banheiros acessíveis, vagas PCD e quartos adaptados antes de sair de casa ou reservar uma viagem.", home_search_label: "Onde você quer ir?", home_search_placeholder: "Digite um local, endereço, bairro ou cidade", home_search_button: "Buscar locais acessíveis", highlight_ramp: "Entrada e rampa", highlight_elevator: "Elevador", highlight_restroom: "Banheiro acessível", highlight_parking: "Vaga PCD", highlight_braille: "Braille e piso tátil", hero_cta_search: "Ver todos os locais", hero_cta_contribute: "Contribuir com o mapa",
         hero_cta_dashboard: "Abrir Dashboard", hero_cta_learn: "Saiba Como Funciona", built_on_arc: "Built on",
@@ -887,6 +912,7 @@
         nav_problem: "Problem", nav_solution: "Solution", nav_how: "How it works",
         nav_rewards: "Rewards", nav_tech: "Tech", nav_roadmap: "What's next",
         nav_search: "Search", nav_dashboard: "Map a place", connect_wallet: "Sign in", disconnect_wallet: "Disconnect",
+        intro_title: "A path for everyone", intro_sub: "Know before you leave home if you can get in. Mapped by people who were there.", intro_cta_search: "Find a place", intro_cta_map: "Map a place", intro_pause: "Pause video", intro_play: "Play video",
         hero_eyebrow: "Accessibility for real life", hero_title: "Find places where you can enter, move around, and be served independently",
         hero_subtitle: "For people with disabilities, older adults and anyone with reduced mobility: check ramps, elevators, accessible restrooms, parking and accessible rooms before leaving home or booking a trip.", home_search_label: "Where do you want to go?", home_search_placeholder: "Enter a place, address, neighborhood, or city", home_search_button: "Find accessible places", highlight_ramp: "Entrance and ramp", highlight_elevator: "Elevator", highlight_restroom: "Accessible restroom", highlight_parking: "Disabled parking", highlight_braille: "Braille and tactile paving", hero_cta_search: "View all places", hero_cta_contribute: "Contribute to the map",
         hero_cta_dashboard: "Open Dashboard", hero_cta_learn: "Learn How It Works", built_on_arc: "Built on",
@@ -979,6 +1005,7 @@
         nav_problem: "Problema", nav_solution: "Solución", nav_how: "Cómo funciona",
         nav_rewards: "Recompensas", nav_tech: "Tecnología", nav_roadmap: "Próximos pasos",
         nav_search: "Buscar", nav_dashboard: "Mapear un lugar", connect_wallet: "Entrar", disconnect_wallet: "Desconectar",
+        intro_title: "Un camino para todos", intro_sub: "Sabe antes de salir de casa si puedes entrar. Mapeado por quien estuvo allí.", intro_cta_search: "Buscar un lugar", intro_cta_map: "Mapear un lugar", intro_pause: "Pausar video", intro_play: "Reproducir video",
         hero_eyebrow: "Accesibilidad para la vida real", hero_title: "Encuentra lugares donde puedas entrar, desplazarte y ser atendido con autonomía",
         hero_subtitle: "Para personas con discapacidad, mayores y quien tiene movilidad reducida: consulta rampas, ascensores, baños accesibles, estacionamiento y habitaciones adaptadas antes de salir o reservar un viaje.", home_search_label: "¿A dónde quieres ir?", home_search_placeholder: "Escribe un lugar, dirección, barrio o ciudad", home_search_button: "Buscar lugares accesibles", highlight_ramp: "Entrada y rampa", highlight_elevator: "Ascensor", highlight_restroom: "Baño accesible", highlight_parking: "Estacionamiento PCD", highlight_braille: "Braille y pavimento táctil", hero_cta_search: "Ver todos los lugares", hero_cta_contribute: "Contribuir al mapa",
         hero_cta_dashboard: "Abrir Dashboard", hero_cta_learn: "Cómo Funciona", built_on_arc: "Built on",
@@ -1831,5 +1858,31 @@
   <!-- VLibras (governo federal): traduz o conteúdo da página para Libras.
        v7 se inicializa sozinho; carregado com defer para não atrasar a página. -->
   <script src="https://vlibras.gov.br/app/vlibras-plugin.js" defer></script>
+  <script>
+    // Abertura em vídeo: toca só se o usuário não pediu movimento reduzido
+    // e a conexão não está em modo economia. Pausa/tocar acessível.
+    (function () {
+      var v = document.getElementById('intro-video');
+      var b = document.getElementById('intro-pause');
+      var icon = document.getElementById('intro-pause-icon');
+      if (!v || !b) return;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var saveData = navigator.connection && navigator.connection.saveData;
+      function label(key, fallback) {
+        try { var d = window.STEPLESS_T && window.STEPLESS_T(key); return d || fallback; } catch (_) { return fallback; }
+      }
+      function sync() {
+        var playing = !v.paused;
+        b.setAttribute('aria-pressed', playing ? 'false' : 'true');
+        b.setAttribute('aria-label', playing ? label('intro_pause', 'Pausar vídeo') : label('intro_play', 'Tocar vídeo'));
+        icon.textContent = playing ? '❚❚' : '▶';
+      }
+      v.addEventListener('play', sync);
+      v.addEventListener('pause', sync);
+      v.addEventListener('error', function () { document.querySelector('.video-intro').classList.add('no-video'); }, true);
+      b.addEventListener('click', function () { if (v.paused) v.play().catch(function () {}); else v.pause(); });
+      if (!reduce && !saveData) { v.preload = 'auto'; v.play().catch(sync); } else { sync(); }
+    })();
+  </script>
 </body>
 </html>
