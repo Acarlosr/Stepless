@@ -143,33 +143,23 @@
        ════════════════════════════════════════════════ -->
   <main id="main" role="main">
 
-    <!-- ── Abertura em vídeo (inspirada no Project Sidewalk) ──
-         Vídeo mudo, decorativo, em loop. Sem autoplay para quem pede
-         movimento reduzido; botão de pausa sempre visível (WCAG 2.2.2).
-         Se o arquivo não carregar, a seção vira um fundo azul com o texto. -->
-    <section class="video-intro" aria-labelledby="intro-title">
-      <video class="video-intro__media" id="intro-video" muted loop playsinline preload="metadata"
-             poster="assets/video/abertura.jpg" aria-hidden="true" tabindex="-1">
-        <source src="assets/video/abertura.mp4" type="video/mp4">
-      </video>
-      <div class="video-intro__shade" aria-hidden="true"></div>
-      <div class="container video-intro__content">
-        <h1 class="video-intro__title" id="intro-title" data-i18n="intro_title">Um caminho para todos</h1>
-        <p class="video-intro__sub" data-i18n="intro_sub">Veja antes de sair de casa se dá para entrar. Mapeado por quem esteve lá.</p>
-        <div class="video-intro__actions">
-          <a href="#home-accessible-search" class="btn btn-primary btn-lg" data-i18n="intro_cta_search">Procurar um lugar</a>
-          <a href="dashboard.html" class="btn btn-lg video-intro__ghost" data-i18n="intro_cta_map">Mapear um lugar</a>
-        </div>
+    <!-- ── Hero ── -->
+    <section class="hero hero--video" aria-labelledby="hero-title">
+      <!-- Vídeo de fundo (inspirado no Project Sidewalk): mudo, decorativo, em
+           loop, ocupa a primeira tela e some num degradê. Sem autoplay para quem
+           pede movimento reduzido; botão de pausa sempre visível (WCAG 2.2.2). -->
+      <div class="hero-bg" aria-hidden="true">
+        <video class="hero-bg__media" id="intro-video" muted loop playsinline preload="metadata"
+               poster="assets/video/abertura.jpg" tabindex="-1">
+          <source src="assets/video/abertura.mp4" type="video/mp4">
+        </video>
+        <div class="hero-bg__shade"></div>
       </div>
-      <button type="button" class="video-intro__pause" id="intro-pause" aria-pressed="false"
+      <button type="button" class="hero-bg__pause" id="intro-pause" aria-pressed="false"
               data-i18n-aria-label="intro_pause" aria-label="Pausar vídeo">
         <span aria-hidden="true" id="intro-pause-icon">❚❚</span>
       </button>
-    </section>
-
-    <!-- ── Hero ── -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container">
+      <div class="container hero-fg">
         <!-- Cena animada: a escada vira rampa e a pessoa sobe sozinha -->
         <div class="ramp-scene" role="img" aria-label="Ilustração: uma escada ganha uma rampa e uma pessoa em cadeira de rodas sobe sozinha até o local marcado no mapa">
           <svg class="ramp-svg" viewBox="0 40 720 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -208,9 +198,9 @@
         </div>
 
         <p class="hero-eyebrow" data-i18n="hero_eyebrow">Acessibilidade para sua vida real</p>
-        <h2 class="hero-title" id="hero-title" data-i18n="hero_title">
+        <h1 class="hero-title" id="hero-title" data-i18n="hero_title">
           Encontre lugares onde você pode entrar, circular e ser atendido com autonomia
-        </h2>
+        </h1>
         <p class="hero-subtitle" data-i18n="hero_subtitle">
           Para pessoas com deficiência, idosos e quem tem mobilidade reduzida: veja rampas, elevadores, banheiros acessíveis, vagas PCD e quartos adaptados antes de sair de casa ou reservar uma viagem.
         </p>
@@ -1879,7 +1869,7 @@
       }
       v.addEventListener('play', sync);
       v.addEventListener('pause', sync);
-      v.addEventListener('error', function () { document.querySelector('.video-intro').classList.add('no-video'); }, true);
+      v.addEventListener('error', function () { document.querySelector('.hero--video').classList.add('no-video'); }, true);
       b.addEventListener('click', function () { if (v.paused) v.play().catch(function () {}); else v.pause(); });
       if (!reduce && !saveData) { v.preload = 'auto'; v.play().catch(sync); } else { sync(); }
     })();
