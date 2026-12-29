@@ -2649,3 +2649,6 @@ body.side-menu-open { overflow: hidden; }
 .hero--video.no-video .hero-bg__pause { display: none; }
 .hero--video .btn-secondary { color: #fff; border-color: rgba(255,255,255,.85); background: rgba(255,255,255,.08); }
 .hero--video .btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,.2); color: #fff; }
+/* Com o vídeo de fundo, a cena da rampa fica redundante; volta só se o vídeo falhar. */
+.hero--video .ramp-scene { display: none; }
+.hero--video.no-video .ramp-scene { display: block; }
