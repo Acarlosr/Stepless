@@ -785,7 +785,7 @@ function setRegLocationFromMap(lat, lng, geocode) {
 
   if (geocode) {
     reverseGeocode(lat, lng).then((label) => {
-      if (status && label) status.innerHTML = `<span style="color:var(--success)">✅ ${label}</span>`;
+      if (status && label) status.innerHTML = `<span style="color:var(--success)">✅ ${escapeHtml(label)}</span>`;
     }).catch(() => {});
   }
 }
@@ -1712,7 +1712,7 @@ function startWebSocketSubscriptions(viem) {
             if (meta) { name = meta.name; categories = meta.categories; }
           } catch (_) {}
 
-          logEvent('LocationRegistered', `"${name || 'Unknown'}" by ${shortAddr(log.args.contributor)}${isMine ? ' ← YOU' : ''}`);
+          logEvent('LocationRegistered', `"${escapeHtml(name || 'Unknown')}" by ${shortAddr(log.args.contributor)}${isMine ? ' ← YOU' : ''}`);
           loadLocationCount();
 
           // Adiciona o marcador no mapa em tempo real, sem precisar recarregar a página

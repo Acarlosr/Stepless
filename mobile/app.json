@@ -29,14 +29,16 @@
       "permissions": [
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.CAMERA"
       ],
       "config": {
         "googleMaps": {
           "apiKey": "AIzaSyDyY-uCxPDkDX7LDflzk83cIWXkJcFOKmQ"
         }
-      }
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       [

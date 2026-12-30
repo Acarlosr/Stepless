@@ -47,6 +47,12 @@ import { getReputation, bumpReputation, withinDailyQuota, scoreSubmission, shoul
 // FALTA ou atrapalha (degrau sem rampa, porta estreita…). Um local sem
 // acessibilidade é informação tão útil quanto um acessível: evita a viagem
 // perdida. Ver frontend/arc-config.js (LOCATION_CATEGORIES).
+/** Normaliza o nome do local digitado pelo usuário (máx. 120 caracteres). */
+export function cleanPlaceName(v) {
+  if (typeof v !== 'string') return '';
+  return v.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+}
+
 export const BARRIER_MIN_ID = 20;
 const ACCESS_LEVELS = ['ok', 'partial', 'none'];
 const STEP_HEIGHTS = ['small', 'medium', 'high'];
@@ -189,6 +195,12 @@ export default async function handler(req, res) {
   }
   if (!/^0x[0-9a-fA-F]{40}$/.test(userAddress)) {
     return res.status(400).json({ success: false, error: 'userAddress inválido' });
+  }
+  // Nome do local: texto livre que aparece em várias telas. Limita o tamanho e
+  // tira caracteres de controle e < > (defesa em profundidade contra XSS; as
+  // telas também escapam). Auditoria 30/12/2026.
+  if (submissionData && typeof submissionData === 'object') {
+    submissionData.name = cleanPlaceName(submissionData.name);
   }
 
   // Quota diária por CARTEIRA. O rate limit por IP acima é anulado trocando de
