@@ -1,0 +1,4 @@
+
+# APKs baixados para o release (não vão para o git nem para o upload do EAS)
+*.apk
+*.aab
