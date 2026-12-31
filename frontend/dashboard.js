@@ -1227,6 +1227,24 @@ async function handleRegisterLocation(e) {
  *  Write: Verify Contribution
  * ═══════════════════════════════════════════════════════════════ */
 
+/** Grava verifyContribution com a carteira conectada (se ainda não foi decidido). */
+async function verifyOnchainAsReviewer(contributionId, approve, reason) {
+  if (!publicClient || !walletClient) throw new Error('Conecte a carteira de verificador.');
+  const oracle = { address: cfg.contracts.SteplessOracle, abi: cfg.abis.SteplessOracle };
+  const [verified, decidedBy] = await publicClient.readContract({
+    ...oracle, functionName: 'getContribution', args: [contributionId],
+  });
+  // verifier preenchido = já aprovado OU já rejeitado por alguém.
+  const decided = verified || (decidedBy && !/^0x0{40}$/i.test(decidedBy));
+  if (decided) return null;
+  showAlert('register-alert', 'info', 'Confirme a transação na carteira (custa centavos de USDC de gás)…');
+  const hash = await walletClient.writeContract({
+    ...oracle, functionName: 'verifyContribution', args: [contributionId, approve, reason],
+  });
+  await publicClient.waitForTransactionReceipt({ hash });
+  return hash;
+}
+
 async function handleVerify(approved, idFromTable) {
   const s = getStrings();
   const idInput = document.getElementById('verify-id');
@@ -1244,16 +1262,22 @@ async function handleVerify(approved, idFromTable) {
     // esse motivo, em vez de pedir uma senha que o servidor recusaria.
     const auth = await signVerification(contributionId, approved);
 
-    // Verificação + pagamento acontecem no backend (/api/verify):
-    // a chave verificadora aprova on-chain e o relayer paga o USDC
-    // direto para a wallet do contribuidor real.
+    // Auditoria A1 (30/12/2026): o PRÓPRIO revisor grava a decisão on-chain
+    // com a carteira dele. Assim o servidor não precisa guardar a chave
+    // verificadora — se a Vercel vazar, ninguém aprova nada em nome do revisor.
+    // O gás (centavos de USDC) sai da carteira do revisor.
+    const reason = approved ? '' : 'Rejeitado pelo verificador';
+    await verifyOnchainAsReviewer(contributionId, approved, reason);
+
+    // Pagamento acontece no backend (/api/verify): ele confere a decisão
+    // on-chain e o relayer/atestador pagam o USDC direto para o contribuidor.
     const resp = await fetch('/api/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contributionId,
         approve: approved,
-        reason: approved ? '' : 'Rejeitado pelo verificador',
+        reason,
         auth,
       }),
     });

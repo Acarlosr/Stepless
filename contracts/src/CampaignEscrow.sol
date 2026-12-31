@@ -34,6 +34,10 @@
 //                confere a zona dela) e trocar o endereço de reembolso.
 //
 //  LIMITES DO QUE UM ATESTADOR COMPROMETIDO CONSEGUE FAZER
+//    - Teto diário por atestador (attesterDailyCap, em USDC). Auditoria
+//      30/12/2026 (A1): se as chaves de serviço vazarem juntas, a perda por dia
+//      fica limitada e o admin tem tempo de revogar o atestador. O parceiro
+//      atestando a PRÓPRIA campanha não tem teto (o dinheiro é dele).
 //    - Só paga contribuição já verificada no Oracle por outra pessoa.
 //    - Só contribuição verificada DEPOIS da criação da campanha (não drena a
 //      campanha com o histórico antigo).
@@ -97,6 +101,8 @@ contract CampaignEscrow is Admin2Step, ReentrancyGuard {
     error TransferInFailed(uint256 expected, uint256 received);
     error TransferOutFailed(address to, uint256 amount, bytes reason);
     error PaymentsPaused();
+    error AttesterDailyCapReached(address attester, uint256 spentToday, uint256 amount, uint256 cap);
+    error InvalidAttesterCap(uint256 cap);
 
     // ════════════════════════════════════════════════════════════════════════
     //  Events
@@ -124,6 +130,7 @@ contract CampaignEscrow is Admin2Step, ReentrancyGuard {
     event RefundRecipientUpdated(uint256 indexed campaignId, address indexed newRecipient);
     event AttesterUpdated(address indexed attester, bool authorized);
     event PaymentsPausedSet(bool paused);
+    event AttesterDailyCapSet(uint256 cap);
 
     // ════════════════════════════════════════════════════════════════════════
     //  Constantes
@@ -145,6 +152,10 @@ contract CampaignEscrow is Admin2Step, ReentrancyGuard {
     uint256 public constant MIN_DURATION = 1 days;
     /// @notice Prazo máximo: o dinheiro do parceiro não fica preso por mais de ~1 ano.
     uint256 public constant MAX_DURATION = 366 days;
+
+    /// @notice Teto diário inicial por atestador: $100. O admin ajusta conforme o
+    ///         volume real (setAttesterDailyCap). Nunca pode ser zero = "sem teto".
+    uint256 public constant DEFAULT_ATTESTER_DAILY_CAP = 100_000_000;
 
     // ════════════════════════════════════════════════════════════════════════
     //  Estado
@@ -186,6 +197,12 @@ contract CampaignEscrow is Admin2Step, ReentrancyGuard {
     /// @notice Soma de tudo que ainda pertence a campanhas (depositado − pago − reembolsado).
     uint256 public totalEscrowed;
 
+    /// @notice Quanto cada atestador pode pagar por dia (UTC), somando todas as campanhas.
+    uint256 public attesterDailyCap;
+
+    /// @notice atestador => dia (block.timestamp / 1 days) => USDC já pago naquele dia.
+    mapping(address => mapping(uint256 => uint256)) public attesterSpent;
+
     // ════════════════════════════════════════════════════════════════════════
     //  Constructor
     // ════════════════════════════════════════════════════════════════════════
@@ -203,6 +220,8 @@ contract CampaignEscrow is Admin2Step, ReentrancyGuard {
         }
         oracle = IOracleCampaign(_oracle);
         USDC = IERC20Campaign(_usdc);
+        attesterDailyCap = DEFAULT_ATTESTER_DAILY_CAP;
+        emit AttesterDailyCapSet(DEFAULT_ATTESTER_DAILY_CAP);
     }
 
     // ════════════════════════════════════════════════════════════════════════
@@ -320,6 +339,17 @@ contract CampaignEscrow is Admin2Step, ReentrancyGuard {
 
         uint256 amount = c.rewardPerItem;
 
+        // Teto diário só para atestadores. O parceiro pagando a própria campanha
+        // não entra no teto (inclusive se ele também for atestador).
+        if (msg.sender != c.sponsor) {
+            uint256 day = block.timestamp / 1 days;
+            uint256 spent = attesterSpent[msg.sender][day];
+            if (spent + amount > attesterDailyCap) {
+                revert AttesterDailyCapReached(msg.sender, spent, amount, attesterDailyCap);
+            }
+            attesterSpent[msg.sender][day] = spent + amount;
+        }
+
         // Efeitos antes da interação.
         paidByCampaign[contributionId] = campaignId;
         paidCountOf[campaignId][contributor] = count + 1;
@@ -339,6 +369,20 @@ contract CampaignEscrow is Admin2Step, ReentrancyGuard {
         if (attester == address(0)) revert ZeroAddress();
         attesters[attester] = authorized;
         emit AttesterUpdated(attester, authorized);
+    }
+
+    /// @notice Ajusta o teto diário por atestador (USDC, 6 casas). Zero não é permitido:
+    ///         para parar os atestadores, revogue-os ou pause os pagamentos.
+    function setAttesterDailyCap(uint256 cap) external onlyAdmin {
+        if (cap == 0 || cap > MAX_REWARD * MAX_ITEMS) revert InvalidAttesterCap(cap);
+        attesterDailyCap = cap;
+        emit AttesterDailyCapSet(cap);
+    }
+
+    /// @notice Quanto um atestador ainda pode pagar hoje.
+    function attesterRemainingToday(address attester) external view returns (uint256) {
+        uint256 spent = attesterSpent[attester][block.timestamp / 1 days];
+        return spent >= attesterDailyCap ? 0 : attesterDailyCap - spent;
     }
 
     /// @notice Pausa só os pagamentos. Criar campanha e reembolsar continuam funcionando.

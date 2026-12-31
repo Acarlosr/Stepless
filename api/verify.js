@@ -17,6 +17,7 @@ import {
   REWARD_TYPE, store, contribKey, PENDING_LIST_KEY, cors, clientIp, translateError, requireAdminSecret,
   verifySignedRequest,
 } from './_stepless.js';
+import { getAddress } from 'viem';
 import { bumpReputation } from './_risk.js';
 import { attestContribution, attesterAccount, hasEscrow } from './_campaign.js';
 
@@ -69,36 +70,69 @@ export default async function handler(req, res) {
 
   const pub = publicClient();
 
-  let verifier;
+  // ── Auditoria A1 (30/12/2026) ──────────────────────────────────────────
+  // Caminho novo: o revisor grava verifyContribution com a PRÓPRIA carteira
+  // (dashboard.js → verifyOnchainAsReviewer) e aqui só conferimos a decisão
+  // on-chain. A chave verificadora no servidor passa a ser OPCIONAL: sem ela,
+  // um vazamento da Vercel não aprova nada. Com ela (modo legado, testnet),
+  // o servidor ainda grava a decisão se o revisor não gravou.
   let relayer;
   try {
-    verifier = verifierAccount();
     relayer = relayerAccount();
   } catch (err) {
-    return res.status(500).json({
-      success: false,
-      error: err.message,
-      hint: 'VERIFIER_PRIVATE_KEY passou a ser obrigatória e precisa ser INDEPENDENTE da chave do relayer. '
-          + 'A derivação automática de uma a partir da outra foi removida: ela fazia a separação entre '
-          + 'quem registra e quem aprova existir só no papel.',
-    });
+    return res.status(500).json({ success: false, error: err.message });
+  }
+  let serverVerifier = null;
+  if (process.env.VERIFIER_PRIVATE_KEY) {
+    try { serverVerifier = verifierAccount(); } catch (_) { serverVerifier = null; }
   }
 
   try {
-    // 1) Verificação on-chain com a chave do verificador
-    const alreadyVerified = await pub.readContract({
-      address: oracleAddress(), abi: ORACLE_ABI, functionName: 'getContribution', args: [contributionId],
-    });
+    const readDecision = async () => {
+      const r = await pub.readContract({
+        address: oracleAddress(), abi: ORACLE_ABI, functionName: 'getContribution', args: [contributionId],
+      });
+      const decidedBy = r[1] && !/^0x0{40}$/i.test(r[1]) ? getAddress(r[1]) : null;
+      return { verified: Boolean(r[0]), decidedBy };
+    };
 
+    let decision = await readDecision();
     let verifyTx = null;
-    if (!alreadyVerified[0]) {
-      verifyTx = await walletFor(verifier).writeContract({
+    if (!decision.decidedBy) {
+      if (!serverVerifier) {
+        return res.status(409).json({
+          success: false,
+          needsOnchain: true,
+          error: 'A decisão ainda não foi gravada na blockchain. Confirme a transação na carteira de verificador e tente de novo.',
+        });
+      }
+      verifyTx = await walletFor(serverVerifier).writeContract({
         address: oracleAddress(),
         abi: ORACLE_ABI,
         functionName: 'verifyContribution',
         args: [contributionId, Boolean(approve), String(reason).slice(0, 200)],
       });
       await pub.waitForTransactionReceipt({ hash: verifyTx });
+      decision = await readDecision();
+    }
+
+    // A decisão on-chain manda. Se divergir do pedido (ex.: alguém já rejeitou),
+    // não paga e avisa.
+    if (Boolean(approve) !== decision.verified) {
+      return res.status(409).json({
+        success: false,
+        error: decision.verified
+          ? 'Esta contribuição já foi APROVADA on-chain.'
+          : 'Esta contribuição já foi REJEITADA on-chain.',
+      });
+    }
+    // Quem assinou o pedido precisa ser quem decidiu on-chain (ou a chave do
+    // servidor, no modo legado). Impede usar a assinatura de um revisor para
+    // "carimbar" a decisão de outro.
+    const allowed = [approvedBy, serverVerifier?.address].filter((a) => /^0x/.test(String(a || '')))
+      .map((a) => getAddress(a));
+    if (approvedBy !== 'admin-secret' && !allowed.includes(decision.decidedBy)) {
+      return res.status(403).json({ success: false, error: 'A decisão on-chain foi feita por outra carteira.' });
     }
 
     // Rejeição: registra e encerra (sem pagamento)

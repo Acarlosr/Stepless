@@ -58,6 +58,10 @@ contract DeployStepless is Script {
         // Atestador e verificador separados do relayer: com a mesma chave, uma
         // pessoa so registraria, aprovaria e pagaria.
         require(attester != relayer && verifier != relayer, "VERIFIER/ATTESTER devem ser diferentes do RELAYER");
+        // Auditoria A1 (30/12/2026): verificador e atestador juntos fecham
+        // "aprovar → pagar" numa chave só. O verificador deve ser a carteira de
+        // um revisor humano (ou Safe), nunca uma chave guardada no servidor.
+        require(attester == address(0) || attester != verifier, "ATTESTER deve ser diferente do VERIFIER");
 
         vm.startBroadcast(privateKey);
 

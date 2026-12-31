@@ -51,10 +51,12 @@ export default async function handler(req, res) {
   const pub = publicClient();
 
   let relayer;
-  let verifier;
+  // Auditoria A1: a chave verificadora no servidor é OPCIONAL (o revisor assina
+  // on-chain com a própria carteira). Sem ela, os checks de verificador ficam null.
+  let verifier = null;
   try {
     relayer = relayerAccount();
-    verifier = verifierAccount();
+    if (process.env.VERIFIER_PRIVATE_KEY) verifier = verifierAccount();
   } catch (err) {
     return res.status(500).json({
       success: false,
@@ -100,13 +102,13 @@ export default async function handler(req, res) {
       pub.readContract({ address: distributor, abi: DISTRIBUTOR_ABI, functionName: 'admin' }),
       pub.readContract({ address: distributor, abi: DISTRIBUTOR_ABI, functionName: 'pendingAdmin' }).catch(() => null),
       pub.readContract({ address: distributor, abi: DISTRIBUTOR_ABI, functionName: 'authorizedCallers', args: [relayer.address] }),
-      pub.readContract({ address: distributor, abi: DISTRIBUTOR_ABI, functionName: 'verifiers', args: [verifier.address] }),
+      verifier ? pub.readContract({ address: distributor, abi: DISTRIBUTOR_ABI, functionName: 'verifiers', args: [verifier.address] }) : null,
       pub.readContract({ address: distributor, abi: DISTRIBUTOR_ABI, functionName: 'USDC' }).catch(() => null),
       pub.readContract({ address: distributor, abi: DISTRIBUTOR_ABI, functionName: 'paused' }).catch(() => null),
       pub.readContract({ address: distributor, abi: DISTRIBUTOR_ABI, functionName: 'treasuryBalance' }),
       pub.readContract({ address: distributor, abi: DISTRIBUTOR_ABI, functionName: 'availableBalance' }).catch(() => null),
       pub.readContract({ address: distributor, abi: DISTRIBUTOR_ABI, functionName: 'totalFailedPending' }).catch(() => null),
-      pub.getBalance({ address: verifier.address }),
+      verifier ? pub.getBalance({ address: verifier.address }) : null,
       pub.getBalance({ address: relayer.address }),
     ]);
 
@@ -119,7 +121,7 @@ export default async function handler(req, res) {
       '2_oracleApontaParaODistributor': eq(oracleDistributor, distributor),
       '3_relayerAutorizadoNoDistributor': relayerAuthDist,
       '4_verificadorRegistrado': isVerifier,
-      '5_verificadorTemGas': verifierGas >= MIN_VERIFIER_GAS,
+      '5_verificadorTemGas': verifierGas === null ? null : verifierGas >= MIN_VERIFIER_GAS,
       '6_usdcCorretoParaARede': distUsdc ? eq(distUsdc, expectedUsdc) : null,
       '7_memoCorretoParaARede': oracleMemo && expectedMemo ? eq(oracleMemo, expectedMemo) : null,
       '8_naoPausado': distPaused === null ? null : distPaused === false,
@@ -137,7 +139,7 @@ export default async function handler(req, res) {
                + 'esvazia a tesouraria numa transação. O admin deve ser um multisig.',
       });
     }
-    if (eq(relayer.address, verifier.address)) {
+    if (verifier && eq(relayer.address, verifier.address)) {
       alerts.push({
         severity: 'critical',
         code: 'RELAYER_EQUALS_VERIFIER',
@@ -161,7 +163,8 @@ export default async function handler(req, res) {
     }
     // Alerta de gás baixo nas contas do servidor (relatório de segurança, M3).
     // Avisa ANTES de parar: abaixo de ~1 USDC sobra pouco para um dia movimentado.
-    const lowGas = [['Relayer', relayer.address, relayerGas], ['Verificador do servidor', verifier.address, verifierGas]];
+    const lowGas = [['Relayer', relayer.address, relayerGas]];
+    if (verifier) lowGas.push(['Verificador do servidor', verifier.address, verifierGas]);
     try {
       const att = attesterAccount();
       lowGas.push(['Attester', att.address, await pub.getBalance({ address: att.address })]);
@@ -192,7 +195,7 @@ export default async function handler(req, res) {
         oracle,
         distributor,
         relayer: relayer.address,
-        verifier: verifier.address,
+        verifier: verifier ? verifier.address : null,
         usdcEsperado: expectedUsdc,
         usdcNoContrato: distUsdc,
         memoEsperado: expectedMemo,
@@ -208,7 +211,7 @@ export default async function handler(req, res) {
       alerts,
       balances: {
         relayerGasNative: relayerGas.toString(),
-        verifierGasNative: verifierGas.toString(),
+        verifierGasNative: verifierGas === null ? null : verifierGas.toString(),
         treasuryUSDC: (Number(treasury) / 1e6).toFixed(2),
         availableUSDC: availableTreasury === null ? null : (Number(availableTreasury) / 1e6).toFixed(2),
         failedPendingUSDC: failedPending === null ? null : (Number(failedPending) / 1e6).toFixed(2),

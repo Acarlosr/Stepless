@@ -156,6 +156,11 @@ export const CAMPAIGN_ABI = [
     ], outputs: [{ type: 'uint256' }] },
   { name: 'refund', type: 'function', stateMutability: 'nonpayable',
     inputs: [{ name: 'campaignId', type: 'uint256' }], outputs: [] },
+  { name: 'attesterRemainingToday', type: 'function', stateMutability: 'view',
+    inputs: [{ name: 'attester', type: 'address' }], outputs: [{ type: 'uint256' }] },
+  { type: 'error', name: 'AttesterDailyCapReached', inputs: [
+    { name: 'attester', type: 'address' }, { name: 'spentToday', type: 'uint256' },
+    { name: 'amount', type: 'uint256' }, { name: 'cap', type: 'uint256' }] },
   { type: 'error', name: 'CampaignNotFound', inputs: [{ name: 'campaignId', type: 'uint256' }] },
   { type: 'error', name: 'CampaignEnded', inputs: [{ name: 'campaignId', type: 'uint256' }, { name: 'deadline', type: 'uint256' }] },
   { type: 'error', name: 'CampaignFull', inputs: [{ name: 'campaignId', type: 'uint256' }] },
@@ -353,6 +358,15 @@ export async function attestContribution({ pub, wallet, contributionId }) {
 
   const chosen = pickCampaign(eligible);
   if (!chosen) return { paid: false, reason: 'nenhuma campanha compatível', skipped };
+
+  // Teto diário do atestador (auditoria A1). Contratos antigos (testnet v1) não
+  // têm a função: nesse caso segue normalmente.
+  try {
+    const left = await pub.readContract({ ...escrow, functionName: 'attesterRemainingToday', args: [wallet.account.address] });
+    if (left < chosen.rewardPerItem) {
+      return { paid: false, reason: 'teto diário do atestador atingido — tente de novo amanhã por POST /api/campaign-attest', skipped };
+    }
+  } catch (_) { /* contrato sem teto */ }
 
   // Simula antes: se o contrato recusaria, não gasta gás do atestador.
   await pub.simulateContract({

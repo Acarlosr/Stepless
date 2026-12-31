@@ -8,7 +8,7 @@ Legenda: ✅ corrigido nesta auditoria · ⏳ pendente
 
 ## ALTO
 
-### A1 ⏳ As três chaves de serviço ficam juntas na Vercel
+### A1 ✅ (código) / ⏳ (configuração) As três chaves de serviço ficam juntas na Vercel
 `RELAYER_PRIVATE_KEY`, `VERIFIER_PRIVATE_KEY` e `ATTESTER_PRIVATE_KEY` estão no mesmo
 ambiente. A assinatura do revisor humano é só uma checagem **fora da chain**
 (`api/verify.js`); on-chain quem verifica é a chave do servidor. Se o ambiente da
@@ -23,6 +23,20 @@ Correção recomendada (antes da mainnet):
 2. Limite diário por atestador no CampaignEscrow (ex.: no máx. N pagamentos ou X USDC/dia),
    para que um vazamento cause perda limitada.
 3. `DeployStepless.s.sol`: exigir `attester != verifier` (hoje só compara com o relayer).
+
+**Feito em 31/12/2026:**
+- `dashboard.js`: o revisor grava `verifyContribution` com a própria carteira antes de chamar `/api/verify`.
+- `api/verify.js`: só confere a decisão on-chain; exige que quem assinou seja quem decidiu;
+  `VERIFIER_PRIVATE_KEY` virou opcional (modo legado). `api/setup.js` aceita sem ela.
+- `CampaignEscrow.sol`: teto diário por atestador (`attesterDailyCap`, padrão $100,
+  `setAttesterDailyCap` só admin, parceiro na própria campanha sem teto) + 4 testes.
+  `api/_campaign.js` confere o teto antes de gastar gás.
+- `DeployStepless.s.sol`: exige `ATTESTER != VERIFIER`.
+
+**Falta (configuração, na mainnet):** registrar como verificador só carteiras de revisores
+humanos (ou Safe) e **não** colocar `VERIFIER_PRIVATE_KEY` na Vercel. A carteira do revisor
+precisa de alguns centavos de USDC para o gás. O CampaignEscrow com teto só vale no próximo
+deploy (o da testnet atual não tem).
 
 ### A2 ✅ XSS armazenado no painel (nome do local)
 `dashboard.js` colocava o nome do local (texto livre do usuário) no log de eventos com

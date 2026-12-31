@@ -358,6 +358,56 @@ contract CampaignEscrowTest is Test {
         escrow.payContribution(id, c1);
     }
 
+    // ── teto diário por atestador (auditoria A1) ────────────────────────────
+
+    function test_AttesterCap_DefaultIs100() public view {
+        assertEq(escrow.attesterDailyCap(), 100_000_000);
+        assertEq(escrow.attesterRemainingToday(attester), 100_000_000);
+    }
+
+    function test_AttesterCap_BlocksAboveDailyLimit_ResetsNextDay() public {
+        vm.prank(admin);
+        escrow.setAttesterDailyCap(REWARD * 2); // $5/dia
+        uint256 id = _create(0);
+        bytes32 c1 = _verified("cap1", alice);
+        bytes32 c2 = _verified("cap2", bob);
+        bytes32 c3 = _verified("cap3", alice);
+        vm.startPrank(attester);
+        escrow.payContribution(id, c1);
+        escrow.payContribution(id, c2);
+        vm.expectRevert(abi.encodeWithSelector(
+            CampaignEscrow.AttesterDailyCapReached.selector, attester, REWARD * 2, REWARD, REWARD * 2));
+        escrow.payContribution(id, c3);
+        vm.stopPrank();
+        assertEq(escrow.attesterRemainingToday(attester), 0);
+
+        vm.warp(block.timestamp + 1 days);
+        vm.prank(attester);
+        escrow.payContribution(id, c3);
+        assertEq(usdc.balanceOf(alice), REWARD * 2);
+    }
+
+    function test_AttesterCap_SponsorPayingOwnCampaignIsNotCapped() public {
+        vm.prank(admin);
+        escrow.setAttesterDailyCap(REWARD); // só 1 por dia para atestadores
+        uint256 id = _create(0);
+        vm.startPrank(sponsor);
+        escrow.payContribution(id, _verified("s1", alice));
+        escrow.payContribution(id, _verified("s2", bob));
+        escrow.payContribution(id, _verified("s3", alice));
+        vm.stopPrank();
+        assertEq(escrow.attesterSpent(sponsor, block.timestamp / 1 days), 0);
+    }
+
+    function test_AttesterCap_OnlyAdmin_NoZero() public {
+        vm.prank(stranger);
+        vm.expectRevert(Unauthorized.selector);
+        escrow.setAttesterDailyCap(1);
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(CampaignEscrow.InvalidAttesterCap.selector, 0));
+        escrow.setAttesterDailyCap(0);
+    }
+
     // ── invariante simples por fuzz ─────────────────────────────────────────
 
     /// @dev Em qualquer sequência de pagamentos, o saldo do contrato é exatamente

@@ -101,7 +101,7 @@ já perdeu contratos uma vez por chave perdida (v1) e teve chave vazada no git.
 - [ ] 👤 Variáveis no projeto Vercel da mainnet:
       `STEPLESS_NETWORK=arc-mainnet`, `ORACLE_ADDRESS`, `DISTRIBUTOR_ADDRESS`,
       `X402_ADDRESS`, `CAMPAIGN_ESCROW_ADDRESS`, `RELAYER_PRIVATE_KEY`,
-      `VERIFIER_PRIVATE_KEY`, `ATTESTER_PRIVATE_KEY`, Upstash, OpenRouter
+      `ATTESTER_PRIVATE_KEY` (**sem** `VERIFIER_PRIVATE_KEY`: o revisor assina on-chain com a própria carteira — auditoria A1), Upstash, OpenRouter
 - [ ] 👤 Apontar o domínio `stepless.lat` para o projeto da mainnet
 - [ ] 🤝 Conferir `stepless.lat/api/setup` → **8/8 verdes**, sem alerta crítico
 - [ ] 🤖👤 **APK novo** apontando para a mainnet + release no GitHub
