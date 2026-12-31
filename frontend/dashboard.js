@@ -104,7 +104,11 @@ function timeAgo(timestamp) {
 function showAlert(containerId, type, message) {
   const el = document.getElementById(containerId);
   if (!el) return;
-  el.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+  // Texto puro: mensagens podem trazer erro do contrato ou dado digitado (CodeQL js/xss-through-*).
+  const box = document.createElement('div');
+  box.className = `alert alert-${String(type).replace(/[^a-z]/g, '')}`;
+  box.textContent = String(message ?? '');
+  el.replaceChildren(box);
   setTimeout(() => { el.innerHTML = ''; }, 8000);
 }
 
@@ -117,7 +121,7 @@ function logEvent(type, data) {
   const entry = document.createElement('div');
   entry.className = 'event-entry';
   const time = new Date().toLocaleTimeString(getLang() === 'pt' ? 'pt-BR' : getLang());
-  entry.innerHTML = `<span class="event-time">${time}</span> <span class="event-type">${type}</span> ${data}`;
+  entry.innerHTML = `<span class="event-time">${escapeHtml(time)}</span> <span class="event-type">${escapeHtml(type)}</span> ${escapeHtml(data)}`;
   log.insertBefore(entry, log.firstChild);
 
   // Keep max 50 entries
@@ -715,7 +719,7 @@ async function loadRewardHistory() {
     tbody.innerHTML = rows.length ? rows.join('') : `<tr><td colspan="5" class="table-empty">${strings.rewards_empty || 'Nenhuma contribuicao registrada ainda.'}</td></tr>`;
   } catch (err) {
     console.error('Reward history error:', err);
-    tbody.innerHTML = `<tr><td colspan="5" class="table-empty">${err?.shortMessage || err?.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" class="table-empty">${escapeHtml(err?.shortMessage || err?.message || '')}</td></tr>`;
   }
 }
 
@@ -1299,7 +1303,7 @@ async function handleVerify(approved, idFromTable) {
       ? ` 💸 USDC pago para ${shortAddr(result.paidTo)}`
       : c?.paid
         ? ` 💸 Campanha #${c.campaignId} pagou ${(Number(c.amount) / 1e6).toFixed(2)} USDC para ${shortAddr(c.contributor)}`
-        : c?.reason ? ` · Campanha: não pagou (${escapeHtml(c.reason)})` : '';
+        : c?.reason ? ` · Campanha: não pagou (${c.reason})` : '';
     showAlert('register-alert', 'success', `✓ ${s.success_verified || 'Contribution verified!'} (${action})${paid}`);
     logEvent('ContributionVerified', `${shortHash(contributionId)} ${action}${paid}`);
     if (idInput) idInput.value = '';
@@ -1736,7 +1740,7 @@ function startWebSocketSubscriptions(viem) {
             if (meta) { name = meta.name; categories = meta.categories; }
           } catch (_) {}
 
-          logEvent('LocationRegistered', `"${escapeHtml(name || 'Unknown')}" by ${shortAddr(log.args.contributor)}${isMine ? ' ← YOU' : ''}`);
+          logEvent('LocationRegistered', `"${name || 'Unknown'}" by ${shortAddr(log.args.contributor)}${isMine ? ' ← YOU' : ''}`);
           loadLocationCount();
 
           // Adiciona o marcador no mapa em tempo real, sem precisar recarregar a página
@@ -1784,7 +1788,7 @@ function startWebSocketSubscriptions(viem) {
       eventName: 'ContributionRejected',
       onLogs: (logs) => {
         logs.forEach(log => {
-          logEvent('ContributionRejected', `${shortHash(log.args.contributionId)} rejected by ${shortAddr(log.args.verifier)} — ${escapeHtml(log.args.reason || '')}`);
+          logEvent('ContributionRejected', `${shortHash(log.args.contributionId)} rejected by ${shortAddr(log.args.verifier)} — ${log.args.reason || ''}`);
         });
       },
     });

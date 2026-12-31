@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+# Menor permissão possível para o GITHUB_TOKEN (CodeQL actions/missing-workflow-permissions).
+permissions:
+  contents: read
+
 jobs:
   # ─────────────────────────────────────────────
   # Job 1: Solidity — compila e testa

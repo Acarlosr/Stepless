@@ -34,6 +34,11 @@ async function proxyApi(req, res, requestUrl) {
   const target = requestUrl.pathname === '/api/rpc'
     ? new URL(process.env.PREVIEW_RPC_ORIGIN || rpcProxyTarget)
     : new URL(requestUrl.pathname + requestUrl.search, apiOrigin);
+  // Só repassa para os dois destinos configurados (CodeQL js/request-forgery).
+  const allowedOrigins = [apiOrigin.origin, new URL(process.env.PREVIEW_RPC_ORIGIN || rpcProxyTarget).origin];
+  if (!allowedOrigins.includes(target.origin)) {
+    return send(res, 400, JSON.stringify({ error: 'Destino de proxy não permitido.' }), 'application/json; charset=utf-8');
+  }
   const headers = new Headers();
   for (const [name, value] of Object.entries(req.headers)) {
     if (value && !['host', 'connection', 'content-length'].includes(name.toLowerCase())) {
