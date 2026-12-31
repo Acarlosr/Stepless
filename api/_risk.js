@@ -73,7 +73,8 @@ export async function withinDailyQuota(address) {
 // aqui em vez de espalhar números mágicos pelo cálculo.
 const W = {
   NO_CAPTURE_PROOF: 40,   // nenhuma coordenada de captura: o pior caso
-  GPS_FROM_DEVICE: 12,    // GPS do app é falsificável; EXIF da câmera, bem menos
+  GPS_FROM_DEVICE: 12,
+  USER_UNSIGNED: 8,       // envio sem assinatura da carteira (auditoria M1)    // GPS do app é falsificável; EXIF da câmera, bem menos
   GPS_SOURCE_UNKNOWN: 35, // cliente não declarou a origem — ver nota abaixo
   GPS_IMPRECISE: 8,       // precisão pior que 50m não localiza uma fachada
   EXIF_FAR: 15,           // foto entre 100m e o limite de 500m do ponto
@@ -101,7 +102,7 @@ function level(score) {
  * @param {number|null} p.gpsAccuracyM
  * @param {string|null} p.photoTs   ISO da captura
  */
-export function scoreSubmission({ exif, place, reputation, gpsSource, gpsAccuracyM, photoTs, ai }) {
+export function scoreSubmission({ exif, place, reputation, gpsSource, gpsAccuracyM, photoTs, ai, userSigned }) {
   let score = 0;
   const reasons = [];
   const add = (points, text) => { score += points; reasons.push({ points, text }); };
@@ -170,6 +171,14 @@ export function scoreSubmission({ exif, place, reputation, gpsSource, gpsAccurac
   for (const c of (ai && Array.isArray(ai.cross) ? ai.cross : [])) {
     if (c.points > 0) add(c.points, c.text);
     else reasons.push({ points: 0, text: c.text });
+  }
+
+  // ── Quem enviou controla a carteira? (auditoria M1) ─────────────────
+  // undefined = chamada antiga que não informa; só penaliza quando sabemos.
+  if (userSigned === false) {
+    add(W.USER_UNSIGNED, 'Envio sem assinatura da carteira (app desatualizado ou cliente não oficial).');
+  } else if (userSigned === true) {
+    reasons.push({ points: 0, text: 'Carteira assinou o envio.' });
   }
 
   // ── Histórico da carteira ───────────────────────────────────────────

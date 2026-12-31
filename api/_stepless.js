@@ -575,3 +575,41 @@ export function translateError(err) {
   for (const [re, status, friendly] of map) if (re.test(msg)) return { status, error: friendly, detail: msg };
   return { status: 500, error: msg };
 }
+
+/**
+ * Assinatura do USUÁRIO no envio da foto (auditoria M1, 31/12/2026).
+ * Prova que quem envia controla a carteira informada — sem isso, dava para
+ * enviar em nome de outra carteira (e baixar a reputação dela) ou fugir da cota
+ * diária trocando de endereço. Não move dinheiro; vale por 10 minutos.
+ * O app e o site assinam sem custo (assinatura de mensagem, não transação).
+ */
+export const USER_SIGNATURE_MAX_AGE_MS = 10 * 60 * 1000;
+
+export function buildUploadMessage({ address, timestamp }) {
+  return [
+    'Stepless — enviar foto de um local',
+    '',
+    'Esta assinatura confirma que esta carteira está enviando a foto. Não move dinheiro.',
+    `Carteira: ${String(address).toLowerCase()}`,
+    `Momento: ${new Date(timestamp).toISOString()}`,
+  ].join('\n');
+}
+
+/** @returns {Promise<{ok: boolean, reason?: string}>} */
+export async function verifyUserSignature({ address, auth, now = Date.now() }) {
+  if (!auth || typeof auth !== 'object') return { ok: false, reason: 'sem assinatura' };
+  const { signature, timestamp } = auth;
+  if (typeof signature !== 'string' || !/^0x[0-9a-fA-F]+$/.test(signature)) return { ok: false, reason: 'assinatura mal formada' };
+  const ts = Number(timestamp);
+  if (!Number.isFinite(ts)) return { ok: false, reason: 'horário inválido' };
+  const age = now - ts;
+  if (age > USER_SIGNATURE_MAX_AGE_MS || age < -60_000) return { ok: false, reason: 'assinatura expirada' };
+  let addr;
+  try { addr = getAddress(String(address)); } catch { return { ok: false, reason: 'endereço inválido' }; }
+  try {
+    const recovered = await recoverMessageAddress({ message: buildUploadMessage({ address: addr, timestamp: ts }), signature });
+    return getAddress(recovered) === addr ? { ok: true } : { ok: false, reason: 'assinatura de outra carteira' };
+  } catch {
+    return { ok: false, reason: 'assinatura inválida' };
+  }
+}

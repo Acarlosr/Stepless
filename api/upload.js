@@ -38,7 +38,7 @@
 import { keccak256 } from 'viem';
 import { randomUUID, createHash } from 'node:crypto';
 import exifr from 'exifr';
-import { store, cors, clientIp, requirePersistentStore } from './_stepless.js';
+import { store, cors, clientIp, requirePersistentStore, verifyUserSignature } from './_stepless.js';
 import { stripMetadata } from './_strip.js';
 
 // Limite do corpo de requisição na Vercel é ~4.5 MB. Ficamos abaixo disso de
@@ -245,9 +245,20 @@ export default async function handler(req, res) {
     return res.status(429).json({ success: false, error: 'Muitos envios. Aguarde um minuto.' });
   }
 
-  const { image, userAddress } = req.body || {};
+  const { image, userAddress, auth } = req.body || {};
   if (!/^0x[0-9a-fA-F]{40}$/.test(userAddress || '')) {
     return res.status(400).json({ success: false, error: 'userAddress inválido.' });
+  }
+
+  // Auditoria M1: assinatura da carteira. Por enquanto é opcional (APKs antigos
+  // não assinam): sem ela o envio vale, mas sobe o risco e não mexe na
+  // reputação de ninguém. Com REQUIRE_USER_SIGNATURE=true passa a ser obrigatória.
+  const sig = await verifyUserSignature({ address: userAddress, auth });
+  if (!sig.ok && auth) {
+    return res.status(401).json({ success: false, error: `Assinatura da carteira inválida (${sig.reason}). Tente enviar de novo.` });
+  }
+  if (!sig.ok && process.env.REQUIRE_USER_SIGNATURE === 'true') {
+    return res.status(401).json({ success: false, error: 'Atualize o app: o envio precisa da assinatura da sua carteira.' });
   }
 
   const parsed = parseDataUrl(image);
@@ -339,6 +350,7 @@ export default async function handler(req, res) {
     const photoToken = randomUUID();
     await store.setJSON(photoKey(photoToken), {
       user: userAddress.toLowerCase(),
+      userSigned: sig.ok,
       dataHash,
       originalHash,
       cid,

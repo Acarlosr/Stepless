@@ -143,7 +143,9 @@ export default async function handler(req, res) {
       // Fecha o ciclo da reputação: sem isto, rejeitar não tinha custo nenhum
       // e a mesma carteira reaparecia amanhã com o mesmo score de estreante.
       // É o que faz o esforço de fraudar crescer a cada tentativa.
-      if (meta.user) await bumpReputation(meta.user, 'rejected');
+      // Auditoria M1: só pesa na reputação quando a carteira ASSINOU o envio —
+      // senão qualquer um enviaria lixo em nome de outra carteira para queimá-la.
+      if (meta.user && meta.userSigned === true) await bumpReputation(meta.user, 'rejected');
       return res.status(200).json({ success: true, approved: false, verifyTx, approvedBy });
     }
 

@@ -63,16 +63,40 @@ export interface UploadPhotoResult {
  * @param imageDataUrl  "data:image/jpeg;base64,...." — ver captureBase64() em
  *                       MapScreen.tsx (ImagePicker com `base64: true`).
  */
+/** Mesma mensagem de api/_stepless.js buildUploadMessage (auditoria M1). */
+export function buildUploadMessage(address: string, timestamp: number): string {
+  return [
+    'Stepless — enviar foto de um local',
+    '',
+    'Esta assinatura confirma que esta carteira está enviando a foto. Não move dinheiro.',
+    `Carteira: ${address.toLowerCase()}`,
+    `Momento: ${new Date(timestamp).toISOString()}`,
+  ].join('\n');
+}
+
 export async function uploadPhoto(
   imageDataUrl: string,
-  userAddress: string
+  userAddress: string,
+  signMessage?: (message: string) => Promise<string>
 ): Promise<UploadPhotoResult> {
+  // Auditoria M1: a carteira do app assina o envio (offline, sem custo).
+  // Se falhar, segue sem assinatura — o servidor só aumenta o risco.
+  let auth: { signature: string; timestamp: number } | null = null;
+  if (signMessage) {
+    try {
+      const timestamp = Date.now();
+      auth = { signature: await signMessage(buildUploadMessage(userAddress, timestamp)), timestamp };
+    } catch {
+      auth = null;
+    }
+  }
+
   let resp: Response;
   try {
     resp = await fetch(`${STEPLESS_API_BASE}/api/upload`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: imageDataUrl, userAddress }),
+      body: JSON.stringify({ image: imageDataUrl, userAddress, auth }),
     });
   } catch (netErr: any) {
     throw new Error(`Falha de rede ao enviar a foto: ${netErr?.message || netErr}`);
@@ -120,6 +144,8 @@ export interface RegisterLocationInput {
    * uploadPhoto().
    */
   gpsSource?: 'exif' | 'device' | null;
+  /** Assina a mensagem de envio com a carteira do app (auditoria M1). */
+  signMessage?: (message: string) => Promise<string>;
   /** Precisão do GPS em metros, quando conhecida. */
   gpsAccuracyM?: number | null;
   /** 'ok' | 'partial' | 'none' — o servidor normaliza (api/relay.js accessInfo). */
@@ -146,7 +172,7 @@ export interface RegisterLocationResult {
  * legível (já traduzida pelo relayer) em caso de falha.
  */
 export async function registerLocation(input: RegisterLocationInput): Promise<RegisterLocationResult> {
-  const { userAddress, lat, lng, name, categories = [], photoBase64 } = input;
+  const { userAddress, lat, lng, name, categories = [], photoBase64, signMessage } = input;
 
   if (!/^0x[0-9a-fA-F]{40}$/.test(userAddress)) {
     throw new Error('Endereço de carteira inválido.');
@@ -163,7 +189,7 @@ export async function registerLocation(input: RegisterLocationInput): Promise<Re
 
   // Passo 1 de 2: sobe a foto e recebe o photoToken. É o servidor quem mede
   // o EXIF e calcula o dataHash a partir dos bytes — não o app.
-  const { photoToken } = await uploadPhoto(photoBase64, userAddress);
+  const { photoToken } = await uploadPhoto(photoBase64, userAddress, signMessage);
 
   // Passo 2 de 2: registra o local, repassando o token de uso único.
   const body = {

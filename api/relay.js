@@ -427,6 +427,7 @@ export default async function handler(req, res) {
         placeEvidence = await placePromise;
         aiEvidence = withCross(await aiPromise, placeEvidence);
         riskAssessment = scoreSubmission({
+          userSigned: photo.userSigned === true,
           exif: photoEvidence,
           place: placeEvidence,
           ai: aiEvidence,
@@ -538,6 +539,7 @@ export default async function handler(req, res) {
       if (!aiEvidence) aiEvidence = await aiPromise;
       aiEvidence = withCross(aiEvidence, placeEvidence);
       riskAssessment = scoreSubmission({
+          userSigned: photo.userSigned === true,
         exif: photoEvidence,
         place: placeEvidence,
         ai: aiEvidence,
@@ -553,6 +555,7 @@ export default async function handler(req, res) {
     aiEvidence = withCross(aiEvidence, placeEvidence);
     if (!riskAssessment && aiEvidence && aiEvidence.verdict !== 'unknown') {
       riskAssessment = scoreSubmission({
+          userSigned: photo.userSigned === true,
         exif: photoEvidence,
         place: null,
         ai: aiEvidence,
@@ -570,6 +573,7 @@ export default async function handler(req, res) {
 
       await store.setJSON(contribKey(contributionId), {
         user: userAddress,
+        userSigned: photo.userSigned === true,
         locationHash: submissionData.locationHash,
         name: submissionData.name || null,
         categories: Array.isArray(submissionData.categories) ? submissionData.categories : [],

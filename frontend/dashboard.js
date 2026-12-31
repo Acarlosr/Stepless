@@ -369,6 +369,17 @@ function buildVerifyMessage({ contributionId, approve, address, timestamp, domai
  * 401 sem explicação, e a causa real da falha de assinatura ficava invisível.
  * Falhar alto aqui é o que torna o problema diagnosticável.
  */
+/** Mesma mensagem de api/_stepless.js buildUploadMessage (auditoria M1). */
+function buildUploadMessage(address, timestamp) {
+  return [
+    'Stepless — enviar foto de um local',
+    '',
+    'Esta assinatura confirma que esta carteira está enviando a foto. Não move dinheiro.',
+    `Carteira: ${String(address).toLowerCase()}`,
+    `Momento: ${new Date(timestamp).toISOString()}`,
+  ].join('\n');
+}
+
 async function signVerification(contributionId, approve) {
   if (!walletAddress) {
     throw new Error('Nenhuma carteira conectada. Clique em Conectar antes de aprovar.');
@@ -1124,10 +1135,22 @@ async function handleRegisterLocation(e) {
         reader.readAsDataURL(photoFile);
       });
 
+    // Auditoria M1: a carteira assina o envio (mensagem, sem custo). Se a
+    // carteira recusar, o envio segue sem assinatura (o servidor só aumenta o risco).
+    let uploadAuth = null;
+    try {
+      const ts = Date.now();
+      const provider = await getProvider();
+      const signature = await provider.request({
+        method: 'personal_sign', params: [buildUploadMessage(walletAddress, ts), walletAddress],
+      });
+      uploadAuth = { signature, timestamp: ts };
+    } catch (e) { console.warn('[upload] sem assinatura da carteira:', e?.message || e); }
+
     const uploadResp = await fetch('/api/upload', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: dataUrl, userAddress: walletAddress }),
+      body: JSON.stringify({ image: dataUrl, userAddress: walletAddress, auth: uploadAuth }),
     });
 
     let uploadResult;

@@ -48,11 +48,17 @@ Corrigido: `escapeHtml` nos dois pontos + `cleanPlaceName()` no `api/relay.js`
 
 ## MÉDIO
 
-### M1 ⏳ O endereço do usuário não é autenticado no envio
+### M1 ✅ (código, fase 1) O endereço do usuário não é autenticado no envio
 `/api/upload` e `/api/relay` aceitam `userAddress` sem assinatura. Efeitos: cota diária e
 reputação "por carteira" são contornadas trocando de endereço; alguém pode enviar lixo em
 nome de outra carteira e **baixar a reputação dela** quando for rejeitado.
 Correção: exigir assinatura curta da carteira (a do app e a do Dynamic assinam sem custo).
+
+**Feito em 31/12/2026 (fase 1):** site e app 1.6.2 assinam o envio da foto
+(`buildUploadMessage`, válido 10 min). O servidor confere; assinatura errada é
+recusada. Sem assinatura (APKs antigos) o envio ainda passa, mas soma risco
+(`USER_UNSIGNED`) e **rejeição não baixa a reputação** dessa carteira.
+**Fase 2:** quando a maioria estiver no app novo, ligar `REQUIRE_USER_SIGNATURE=true` na Vercel.
 
 ### M2 ⏳ Promessa ao parceiro precisa de ajuste
 "Nem o Stepless consegue mexer no seu dinheiro" é verdade para saque direto (não existe

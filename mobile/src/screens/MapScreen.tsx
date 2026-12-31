@@ -141,7 +141,7 @@ function categoryLabelsText(cats: number[], t: (key: string) => string): string 
 // ─── Component ────────────────────────────────────────────────────────
 export default function MapScreen() {
   const { t } = useTranslation();
-  const { walletAddress } = useWallet();
+  const { walletAddress, signMessage } = useWallet();
   const insets = useSafeAreaInsets();
 
   const [region, setRegion] = useState<Region>({
@@ -525,6 +525,7 @@ export default function MapScreen() {
 
       const result = await apiRegisterLocation({
         userAddress: walletAddress,
+        signMessage,
         lat: formData.lat,
         lng: formData.lng,
         name: finalName,
