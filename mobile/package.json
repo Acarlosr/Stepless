@@ -20,7 +20,7 @@
     "@react-navigation/native-stack": "^6.9.26",
     "axios": "^1.7.2",
     "date-fns": "^3.6.0",
-    "expo": "~51.0.28",
+    "expo": "~58.1.5",
     "expo-asset": "~10.0.10",
     "expo-clipboard": "~6.0.3",
     "expo-constants": "~16.0.2",
