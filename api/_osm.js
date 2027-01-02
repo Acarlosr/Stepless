@@ -58,6 +58,22 @@ function distM(aLat, aLng, bLat, bLng) {
 }
 
 /**
+ * Ruído para quem procura "onde dá para entrar" (teste no app, 02/01/2027):
+ *  - pontos e plataformas de ônibus (ex.: "407L-10 Metrô Guilhermina");
+ *  - itens cujo "nome" é só um endereço/rua, sem tipo de estabelecimento
+ *    (ex.: "Rua Castelo do Piauí, 183", cruzamentos e calçadas).
+ * Estações (metrô, trem, terminal) continuam.
+ */
+export function isNoise(tags = {}, name = '') {
+  if (tags.highway === 'bus_stop') return true;
+  const pt = tags.public_transport;
+  if ((pt === 'platform' || pt === 'stop_position') && !tags.amenity && !tags.shop && tags.railway !== 'station') return true;
+  const kind = tags.amenity || tags.shop || tags.tourism || tags.leisure || tags.healthcare || tags.office || tags.railway;
+  if (!kind && /^(rua|r\.|avenida|av\.|travessa|alameda|estrada|rodovia|pra[çc]a|largo)\b/i.test(name)) return true;
+  return false;
+}
+
+/**
  * Converte a resposta do Overpass em uma lista enxuta e pública.
  * Só entra o que tem nome, coordenada e wheelchair válido.
  */
@@ -70,6 +86,7 @@ export function parseOsmPlaces(elements) {
     let wheelchair = String(tags.wheelchair || '').toLowerCase();
     if (wheelchair === 'designated') wheelchair = 'yes';
     if (!name || !WHEELCHAIR_VALUES.has(wheelchair)) continue;
+    if (isNoise(tags, name)) continue;
     const lat = Number(el.lat ?? el.center?.lat);
     const lng = Number(el.lon ?? el.center?.lon);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;

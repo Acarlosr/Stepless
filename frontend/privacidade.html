@@ -18,7 +18,7 @@
   <main id="main" class="container legal" style="padding:48px 16px; max-width:760px;">
     <section class="card" style="padding:32px 24px;" lang="pt-BR">
       <h1 class="section-title">Política de Privacidade</h1>
-      <p class="section-subtitle">Versão 1.0 — vigente a partir de 7 de dezembro de 2026</p>
+      <p class="section-subtitle">Versão 1.0 — vigente a partir de 7 de dezembro de 2026 · esclarecimentos em 2 de janeiro de 2027</p>
 
       <p>O Stepless é um mapa aberto de acessibilidade. Esta política explica, em linguagem simples, quais dados tratamos quando você usa o site <strong>stepless.lat</strong> ou o app Android, por que tratamos e quais são os seus direitos pela Lei Geral de Proteção de Dados (Lei 13.709/2018 — LGPD).</p>
 
@@ -33,7 +33,7 @@
       <h2>2. Quais dados tratamos</h2>
       <ul>
         <li><strong>Endereço da carteira</strong> (ex.: 0x1234…). Identifica quem enviou cada local e para onde vão os pagamentos de campanhas.</li>
-        <li><strong>E-mail</strong>, se você entrar por e-mail. O login e a criação da carteira são feitos pela <strong>Dynamic</strong> (dynamic.xyz). O Stepless não guarda sua senha nem sua chave privada.</li>
+        <li><strong>E-mail</strong> (e o nome da conta, se você entrar com Google). O login e a criação da carteira são feitos pela <strong>Dynamic</strong> (dynamic.xyz). O Stepless não guarda sua senha nem sua chave privada.</li>
         <li><strong>Foto do local</strong>. Do arquivo original, o servidor lê o GPS, a data da foto e a marca/modelo do celular <strong>só para checar se o envio é verdadeiro</strong>. Esses metadados ficam no registro interno e são vistos apenas pelos revisores. A cópia publicada no IPFS sai <strong>sem</strong> esses metadados.</li>
         <li><strong>Posição do local</strong> (latitude/longitude) e, se você permitir, a localização do aparelho no momento do envio.</li>
         <li><strong>Nome do local e categorias</strong> de acessibilidade (rampa, banheiro adaptado etc.).</li>
@@ -59,9 +59,10 @@
         <li><strong>IPFS via Pinata</strong>: a foto sem metadados. Pública e, na prática, permanente.</li>
         <li><strong>Vercel</strong>: hospedagem do site e do servidor.</li>
         <li><strong>Upstash</strong>: banco de dados do servidor (registro interno dos envios, limites de uso).</li>
-        <li><strong>Dynamic</strong>: login por e-mail e carteira.</li>
+        <li><strong>Dynamic</strong>: login com Google ou e-mail e carteira no site. No app Android, a carteira é criada no próprio celular e a chave não sai dele.</li>
         <li><strong>OpenRouter</strong>: análise automática da foto por inteligência artificial (segunda opinião para o revisor). Recebe o link público da foto e as categorias.</li>
         <li><strong>OpenStreetMap / Nominatim / Overpass</strong> e <strong>ViaCEP</strong>: busca de endereço e conferência se existe um estabelecimento naquela posição. Recebem o texto buscado ou as coordenadas.</li>
+        <li><strong>Google Maps</strong> (só no app Android): mostra o mapa; o Google recebe a região do mapa que aparece na tela.</li>
         <li><strong>VLibras</strong> (Governo Federal): tradução da página para Libras, carregada no seu navegador.</li>
       </ul>
       <p>Alguns desses serviços ficam fora do Brasil, o que é uma transferência internacional de dados (art. 33 da LGPD). Não vendemos dados a ninguém.</p>

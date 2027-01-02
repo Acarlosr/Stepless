@@ -3,7 +3,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseOsmPlaces, dropDuplicates, osmCellKey, buildWheelchairQuery, kindLabel } from '../api/_osm.js';
+import { parseOsmPlaces, dropDuplicates, osmCellKey, buildWheelchairQuery, kindLabel, isNoise } from '../api/_osm.js';
 
 const els = [
   { type: 'node', id: 1, lat: -23.54, lon: -46.47, tags: { name: 'Farmácia Sol', amenity: 'pharmacy', wheelchair: 'yes', 'toilets:wheelchair': 'no' } },
@@ -40,4 +40,17 @@ test('cache por célula de ~1 km e consulta só com nome e wheelchair', () => {
   assert.match(q, /\["wheelchair"\]\["name"\]/);
   assert.match(q, /around:2000,/);
   assert.equal(kindLabel({}), null);
+});
+
+test('ruído: pontos de ônibus e endereços sem tipo saem; estação e loja ficam', () => {
+  const els = [
+    { type: 'node', id: 1, lat: -23.5, lon: -46.4, tags: { name: '407L-10 Metrô Guilhermina', highway: 'bus_stop', wheelchair: 'yes' } },
+    { type: 'node', id: 2, lat: -23.5, lon: -46.4, tags: { name: '3027-10 CPTM Guaianazes', public_transport: 'platform', wheelchair: 'yes' } },
+    { type: 'node', id: 3, lat: -23.5, lon: -46.4, tags: { name: 'Rua Castelo do Piauí, 183', wheelchair: 'yes' } },
+    { type: 'node', id: 4, lat: -23.5, lon: -46.4, tags: { name: 'Estação Guaianazes', railway: 'station', public_transport: 'station', wheelchair: 'yes' } },
+    { type: 'node', id: 5, lat: -23.5, lon: -46.4, tags: { name: 'Rua das Flores Café', amenity: 'cafe', wheelchair: 'yes' } },
+  ];
+  const names = parseOsmPlaces(els).map((p) => p.name);
+  assert.deepEqual(names, ['Estação Guaianazes', 'Rua das Flores Café']);
+  assert.equal(isNoise({}, 'Avenida Jacu-pêssego/nova Trabalhadores'), true);
 });
