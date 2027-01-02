@@ -60,11 +60,13 @@ recusada. Sem assinatura (APKs antigos) o envio ainda passa, mas soma risco
 (`USER_UNSIGNED`) e **rejeição não baixa a reputação** dessa carteira.
 **Fase 2:** quando a maioria estiver no app novo, ligar `REQUIRE_USER_SIGNATURE=true` na Vercel.
 
-### M2 ⏳ Promessa ao parceiro precisa de ajuste
+### M2 ✅ Promessa ao parceiro precisa de ajuste
 "Nem o Stepless consegue mexer no seu dinheiro" é verdade para saque direto (não existe
 saque do admin no CampaignEscrow), mas as chaves de serviço do Stepless juntas podem
 aprovar contribuições falsas (A1). Até A1 ser resolvido, dizer isso na página de parceiros
 ou oferecer campanha em que **só o próprio parceiro atesta** (sem atestador do Stepless).
+
+**Feito em 02/01/2027:** `parceiros.html` (pt/en/es) agora diz que a aprovação é de uma pessoa revisora com a própria carteira, mostra a garantia "Risco limitado" (teto diário no contrato, pausa sem bloquear a devolução) e admite que uma aprovação errada paga aquele envio.
 
 ### M3 ⏳ CSP fraca
 `script-src 'unsafe-inline' 'unsafe-eval'` não segura XSS. Plano: mover scripts inline para
